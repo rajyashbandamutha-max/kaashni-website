@@ -106,6 +106,16 @@
       });
       k++;
     }
+    // the round wooden table in the middle of the store, with a pendant above it
+    const tx = .05, tz = 12;
+    circle('oakfill', tx, .76, tz, .62, 'xz', 32); circle('oak', tx, .72, tz, .62, 'xz', 28);
+    [-.4, -.15, .1, .35].forEach((o, i) => { const h = Math.sqrt(.62 * .62 - o * o) * .9; add('grain', [[tx - h, .761, tz + o], [tx - h * .3, .761, tz + o + .03 * (i % 2 ? 1 : -1)], [tx + h, .761, tz + o]]); });
+    circle('oak', tx, .72, tz, .5, 'xz', 24, 0, Math.PI);
+    add('oak', [[tx - .07, .05, tz], [tx - .07, .72, tz]]); add('oak', [[tx + .07, .05, tz], [tx + .07, .72, tz]]);
+    circle('oak', tx, .03, tz, .34, 'xz', 20); circle('oak', tx, .72, tz, .1, 'xz', 10);
+    circle('m', tx + .18, .77, tz - .1, .09, 'xz', 10); add('m', [[tx - .3, .77, tz + .05], [tx - .05, .77, tz + .22]]);
+    add('k', [[tx, 3, tz], [tx, 2.15, tz]]); circle('k', tx, 2.15, tz, .2, 'xz', 16); add('k', [[tx - .2, 2.15, tz], [tx - .06, 2.32, tz]]); add('k', [[tx + .2, 2.15, tz], [tx + .06, 2.32, tz]]);
+    L.push({ cls: 'beam', pts: [[tx - .2, 2.15, tz], [tx - .62, .76, tz], [tx + .62, .76, tz], [tx + .2, 2.15, tz]] });
     // back: pantry cabinets and the glass room
     rect('m', [-W, 0, 13.4], [-.6, 0, 13.4], [-.6, .9, 13.4], [-W, .9, 13.4]); add('m', [[-W, .9, 13.4], [-W, .9, D]]); add('m', [[-.6, .9, 13.4], [-.6, .9, D]]);
     for (let x = -W; x < -.6; x += .4) add('m', [[x, 0, 13.4], [x, .9, 13.4]]);
@@ -120,13 +130,13 @@
     if (!svg) return;
     const model = storeModel(), NS = 'http://www.w3.org/2000/svg', VW = 1600, VH = 1000;
     const groups = {};
-    ['beam', 'f', 'k', 'm', 'dot', 'oak', 'blue', 'leaf', 'gold', 'ink', 'ink2', 'spot', 'glow'].forEach(c => { const g = document.createElementNS(NS, 'path'); g.setAttribute('class', `w-${c}`); g.setAttribute('pathLength', '1'); svg.appendChild(g); groups[c] = g; });
+    ['beam', 'oakfill', 'f', 'k', 'm', 'dot', 'oak', 'grain', 'blue', 'leaf', 'gold', 'ink', 'ink2', 'spot', 'glow'].forEach(c => { const g = document.createElementNS(NS, 'path'); g.setAttribute('class', `w-${c}`); g.setAttribute('pathLength', '1'); svg.appendChild(g); groups[c] = g; });
     const mode = sec.dataset.walk; // "pin" = pinned page section, "pass" = background of a scrolling section
     const draw = p => {
       // camera path: outside the door → handle wall on the left → display and counter on the right → the back
-      const cz = lerp(-1.4, 10.2, easeIO(p));
+      const cz = lerp(-1.4, 8.4, easeIO(p));
       const cx = lerp(0, -.35, seg(p, .15, .45)) + lerp(0, .3, seg(p, .5, .85));
-      const yaw = lerp(0, -.42, easeIO(seg(p, .18, .4))) + lerp(0, .42 + .5, easeIO(seg(p, .42, .66))) + lerp(0, -.5, easeIO(seg(p, .72, .92)));
+      const yaw = lerp(0, -.42, easeIO(seg(p, .18, .4))) + lerp(0, .42 + .5, easeIO(seg(p, .42, .66))) + lerp(0, -.62, easeIO(seg(p, .72, .92)));
       const cy = 1.55, f = 760, ox = VW / 2, oy = VH * .5, cs = Math.cos(yaw), sn = Math.sin(yaw);
       const proj = ([x, y, z]) => { const dx = x - cx, dz = z - cz; return [dx * cs - dz * sn, y - cy, dx * sn + dz * cs]; };
       const out = {};
@@ -184,6 +194,37 @@
       nodes.forEach((n, i) => n.classList.toggle('on', p >= i / nodes.length + .02));
     });
   });
+
+
+  /* ---------- try the glass: the chosen pattern fills the doors ---------- */
+  $$('[data-tryglass]').forEach(sec => {
+    const sc = $('.scene', sec), now = $('[data-gtry-now]', sec), sws = $$('.gtry__sw', sec), tabs = $$('.gtry__tab', sec);
+    const apply = b => {
+      const svg = $('svg', b).outerHTML;
+      sc.style.setProperty('--pat', `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+      sc.classList.add('has-pat');
+      sws.forEach(x => x.setAttribute('aria-pressed', x === b));
+      now.textContent = b.dataset.name;
+    };
+    sws.forEach(b => b.addEventListener('click', () => apply(b)));
+    tabs.forEach(t => t.addEventListener('click', () => {
+      tabs.forEach(x => x.setAttribute('aria-pressed', x === t));
+      sws.forEach(b => { b.hidden = b.dataset.fam !== t.dataset.fam; });
+      apply(sws.find(b => b.dataset.fam === t.dataset.fam));
+    }));
+    apply(sws[0]);
+  });
+
+  /* ---------- numbers count up when they come into view ---------- */
+  const countIO = new IntersectionObserver(es => es.forEach(en => {
+    if (!en.isIntersecting) return; countIO.unobserve(en.target);
+    const el = en.target, txt = el.dataset.count, m = /^(\d+)(.*)$/.exec(txt);
+    if (!m || reduce) return;
+    const end = +m[1], from = end > 1000 ? end - 25 : 0, t0 = performance.now(), dur = 1400;
+    const step = now => { const t = Math.min(1, (now - t0) / dur); el.textContent = Math.round(from + (end - from) * ease(t)) + m[2]; if (t < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }), { threshold: .6 });
+  $$('[data-count]').forEach(el => countIO.observe(el));
 
   /* ---------- frame loop ---------- */
   let ticking = false;
