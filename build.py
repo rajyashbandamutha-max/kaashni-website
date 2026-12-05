@@ -19,7 +19,7 @@ TODAY = date.today().isoformat()
 BUILT = []  # (path, priority) for the sitemap
 
 E = lambda s: html.escape(str(s), quote=True)
-from parts import numbers_band, glass_try, profile_section, scene, GLASS_FAMILIES, glass_swatch, core_section, ar_zone, IMPORT_MAP, walk_section, walk_background, loop_section
+from parts import GLASS_KIND, ITEM_THK, numbers_band, glass_try, profile_section, scene, GLASS_FAMILIES, glass_swatch, core_section, ar_zone, IMPORT_MAP, walk_section, walk_background, loop_section
 MONTHS = "January February March April May June July August September October November December".split()
 
 
@@ -58,7 +58,7 @@ def logo(cls, ring=False):
 
 NAV = [
     ("sekkei.html", "Sekkei"),
-    ("laminated-glass.html", "Laminated glass"),
+    ("glass.html", "Glass"),
     ("pearl-concept.html", "Pearl Concept"),
     ("portfolio.html", "Work"),
     ("about.html", "About"),
@@ -168,6 +168,7 @@ def page(path, title, desc, body, current=None, theme="white", schema=(), keywor
       <h2>Brands</h2>
       <ul>
         <li><a href="{r}sekkei.html">Sekkei</a></li>
+        <li><a href="{r}glass.html">Sekkei glass</a></li>
         <li><a href="{r}laminated-glass.html">Laminated glass</a></li>
         <li><a href="{r}pearl-concept.html">Pearl Concept</a></li>
         <li><a href="{r}ar-zone.html">Sekkei AR Zone</a></li>
@@ -345,15 +346,15 @@ GLASS = [("loom-bronze-rail", "Loom Bronze Rail"), ("loom-chain", "Loom Chain"),
 
 
 def glass_teaser(r=""):
-    picks = [GLASS_FAMILIES[0][4][0], GLASS_FAMILIES[1][4][0], GLASS_FAMILIES[2][4][1], GLASS_FAMILIES[3][4][1], GLASS_FAMILIES[0][4][2], GLASS_FAMILIES[1][4][3]]
+    picks = [GLASS_FAMILIES[0][4][0], GLASS_FAMILIES[2][4][0], GLASS_FAMILIES[1][4][0], GLASS_FAMILIES[3][4][0], GLASS_FAMILIES[4][4][1], GLASS_FAMILIES[2][4][3]]
     sw = "".join(f'<span class="fan__sw" style="--k:{i}">{fn(n)}</span>' for i, (n, fn) in enumerate(picks))
     return f"""<section class="gteaser" data-scrub="fan" data-theme-zone="black" aria-labelledby="gteaser-title">
     <div class="gteaser__stage">
       <div class="gteaser__text" data-reveal>
         <p class="phead__kicker">New from Sekkei</p>
-        <h2 id="gteaser-title" class="gteaser__title">Laminated glass,<br>woven with light.</h2>
-        <p class="gteaser__lede">Four ranges sealed between two sheets of glass: Loom woven fabric, Filament threads, Motif patterns and Hue colour. Private without being dark, and safer, because laminated glass holds together if it breaks.</p>
-        <div class="phead__actions"><a class="btn btn--solid" href="{r}laminated-glass.html">Discover laminated glass</a></div>
+        <h2 id="gteaser-title" class="gteaser__title">Sekkei glass,<br>made for light.</h2>
+        <p class="gteaser__lede">Loom and Filament laminated glass with fabric and threads sealed inside, Motif figured glass, Hue tinted figured glass, and plain clear and frosted. Every piece cut to your opening.</p>
+        <div class="phead__actions"><a class="btn btn--solid" href="{r}glass.html">Explore Sekkei glass</a><a class="btn" href="{r}laminated-glass.html">Laminated glass</a></div>
       </div>
       <div class="fan" aria-hidden="true">{sw}</div>
     </div>
@@ -609,15 +610,23 @@ page("sekkei.html", "Sekkei: Telescopic Doors, Office Cabins & Wardrobes | India
      keywords="Sekkei, telescopic sliding door, synchro sliding door, slide and fold door, arc door, aluminium profile door, office cabin partition, glass shower cubicle, sliding wardrobe, aluminium glass systems India")
 
 # ================================================================ LAMINATED GLASS (flagship)
-lg_swatches = "".join(
-    f'<div class="gfam" id="{slug}" data-reveal><h3 class="gfam__name">{E(name)}</h3><div class="swatches__grid">'
-    + "".join(f'<figure class="swatch"><div class="swatch__glass">{fn(n)}</div><figcaption>{E(n)}<span>{E(thk or "Sizes on request")}</span></figcaption></figure>' for n, fn in items)
-    + '</div></div>'
-    for slug, name, desc, thk, items in GLASS_FAMILIES)
-lg_ranges = "".join(
-    f'<a class="grange" href="#{slug}" data-reveal><span class="grange__sw">{items[0][1](items[0][0])}</span><h3>{E(name)}</h3><p>{E(desc)}</p><span class="grange__t">{E(thk or "Sizes on request")}</span></a>'
-    for slug, name, desc, thk, items in GLASS_FAMILIES)
-stack_panes = [GLASS_FAMILIES[3][4][1], GLASS_FAMILIES[2][4][0], GLASS_FAMILIES[1][4][0], GLASS_FAMILIES[0][4][2], GLASS_FAMILIES[1][4][2], GLASS_FAMILIES[0][4][0]]
+def glass_swatches(kinds=None):
+    return "".join(
+        f'<div class="gfam" id="{slug}" data-reveal><h3 class="gfam__name">{E(name)} <span class="gfam__kind">{E(GLASS_KIND[slug])}</span></h3><div class="swatches__grid">'
+        + "".join(f'<figure class="swatch"><div class="swatch__glass">{fn(n)}</div><figcaption>{E(n)}<span>{E(ITEM_THK.get(n, thk or "Thickness on request"))}</span></figcaption></figure>' for n, fn in items)
+        + '</div></div>'
+        for slug, name, desc, thk, items in GLASS_FAMILIES if not kinds or GLASS_KIND[slug] in kinds)
+
+
+def glass_ranges(kinds=None, link=""):
+    return "".join(
+        f'<a class="grange" href="{link}#{slug}" data-reveal><span class="grange__sw">{items[0][1](items[0][0])}</span><span class="grange__k">{E(GLASS_KIND[slug])}</span><h3>{E(name)}</h3><p>{E(desc)}</p><span class="grange__t">{E(thk or "Thickness on request")}</span></a>'
+        for slug, name, desc, thk, items in GLASS_FAMILIES if not kinds or GLASS_KIND[slug] in kinds)
+
+
+lg_swatches = glass_swatches(["Laminated"])
+lg_ranges = glass_ranges(["Laminated"])
+stack_panes = [GLASS_FAMILIES[1][4][1], GLASS_FAMILIES[0][4][0], GLASS_FAMILIES[1][4][0], GLASS_FAMILIES[0][4][2], GLASS_FAMILIES[1][4][2], GLASS_FAMILIES[0][4][3]]
 lg_projects = [p for p in PROJECTS if p["slug"] in ("pranava-one-hyderabad", "applyglobe-hyderabad", "padmavathi-jewellers-hyderabad")]
 lg = f"""
   <section class="lghero" data-scrub="lghero" data-theme-zone="black">
@@ -625,7 +634,7 @@ lg = f"""
       <div class="lghero__text">
         <p class="phead__kicker">Sekkei laminated glass</p>
         <h1 class="lghero__title">Glass,<br>woven with light.</h1>
-        <p class="lghero__lede">Woven fabric, fine filaments, patterns and colour, sealed between two sheets of glass. It lets the light in, keeps the view private, and holds together if it breaks.</p>
+        <p class="lghero__lede">Woven fabric and fine filaments, sealed between two sheets of glass. It lets the light in, keeps the view private, and holds together if it breaks.</p>
       </div>
       <div class="stack" aria-hidden="true">{''.join(f'<span class="stack__pane" style="--k:{i}">{fn(n)}</span>' for i, (n, fn) in enumerate(stack_panes))}</div>
     </div>
@@ -633,7 +642,7 @@ lg = f"""
 
   <section class="lgfacts" data-theme-zone="black" data-reveal>
     <dl class="specs__grid">
-      <div><dt>Ranges</dt><dd>Loom, Filament, Motif and Hue</dd></div>
+      <div><dt>Ranges</dt><dd>Loom and Filament</dd></div>
       <div><dt>Thickness</dt><dd>Loom in 5 mm and 9 mm, Filament in 9 mm</dd></div>
       <div><dt>Patterns</dt><dd>Hundreds in the Sekkei catalogue</dd></div>
       <div><dt>Made to</dt><dd>Your measured size, checked against the sheet</dd></div>
@@ -651,8 +660,9 @@ lg = f"""
   </section>
 
   <section class="lgranges" data-theme-zone="mist">
-    <h2 class="sec-title" data-reveal>Four ranges</h2>
-    <div class="granges">{lg_ranges}</div>
+    <h2 class="sec-title" data-reveal>Two ranges</h2>
+    <div class="granges granges--2">{lg_ranges}</div>
+    <p class="granges__more" data-reveal>Sekkei also makes Motif figured glass, Hue tinted figured glass and plain glass. <a class="more" href="glass.html">See all Sekkei glass</a></p>
   </section>
 
   <section class="swatches" data-theme-zone="white">
@@ -676,19 +686,59 @@ lg += work_section(lg_projects, "Laminated glass in our projects", zone="mist")
 lg += '''
   <section class="faq" data-theme-zone="white">
     <h2 class="sec-title" data-reveal>Questions</h2>
-    <div class="faq__list"><details class="faq__item" data-reveal><summary>What is fabric laminated glass?</summary><p>A fabric, mesh or filament layer sealed between two sheets of glass with a clear interlayer. The pattern stays protected inside the glass, and the glass holds together if it breaks.</p></details><details class="faq__item" data-reveal><summary>What thicknesses does Sekkei offer?</summary><p>There are four ranges: Loom, Filament, Motif and Hue. Loom comes in 5 mm and 9 mm and Filament in 9 mm; ask us about sizes for Motif and Hue. Every piece is cut to your measured size.</p></details><details class="faq__item" data-reveal><summary>Where can I see it in Bangalore?</summary><p>At Pearl Concept, 31 Sankeshwar Nanda, Vanivilas Road, Basavanagudi, Monday to Saturday, 10 am to 7 pm. You can also browse every pattern on sekkei.in.</p></details><details class="faq__item" data-reveal><summary>Do you install it outside Bangalore?</summary><p>Yes. Sekkei designs, makes and installs across India, with a showroom in Hyderabad and partner workshops in more cities.</p></details></div>
+    <div class="faq__list"><details class="faq__item" data-reveal><summary>What is fabric laminated glass?</summary><p>A fabric, mesh or filament layer sealed between two sheets of glass with a clear interlayer. The pattern stays protected inside the glass, and the glass holds together if it breaks.</p></details><details class="faq__item" data-reveal><summary>What thicknesses does Sekkei offer?</summary><p>Loom comes in 5 mm and 9 mm, and Filament in 9 mm. Every piece is cut to your measured size.</p></details><details class="faq__item" data-reveal><summary>Where can I see it in Bangalore?</summary><p>At Pearl Concept, 31 Sankeshwar Nanda, Vanivilas Road, Basavanagudi, Monday to Saturday, 10 am to 7 pm. You can also browse every pattern on sekkei.in.</p></details><details class="faq__item" data-reveal><summary>Do you install it outside Bangalore?</summary><p>Yes. Sekkei designs, makes and installs across India, with a showroom in Hyderabad and partner workshops in more cities.</p></details></div>
   </section>
 '''
 lg += cta("Choose your glass", "See samples in person at Pearl Concept, or browse every pattern and price your project on sekkei.in.",
     '<a class="btn btn--solid" href="https://www.sekkei.in" rel="noopener">Browse on sekkei.in</a><a class="btn" href="pearl-concept.html">See samples at Pearl Concept</a>')
-LG_FAQ = {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": 'What is fabric laminated glass?', "acceptedAnswer": {"@type": "Answer", "text": 'A fabric, mesh or filament layer sealed between two sheets of glass with a clear interlayer. The pattern stays protected inside the glass, and the glass holds together if it breaks.'}},{"@type": "Question", "name": 'What thicknesses does Sekkei offer?', "acceptedAnswer": {"@type": "Answer", "text": 'There are four ranges: Loom, Filament, Motif and Hue. Loom comes in 5 mm and 9 mm and Filament in 9 mm; ask us about sizes for Motif and Hue. Every piece is cut to your measured size.'}},{"@type": "Question", "name": 'Where can I see it in Bangalore?', "acceptedAnswer": {"@type": "Answer", "text": 'At Pearl Concept, 31 Sankeshwar Nanda, Vanivilas Road, Basavanagudi, Monday to Saturday, 10 am to 7 pm. You can also browse every pattern on sekkei.in.'}},{"@type": "Question", "name": 'Do you install it outside Bangalore?', "acceptedAnswer": {"@type": "Answer", "text": 'Yes. Sekkei designs, makes and installs across India, with a showroom in Hyderabad and partner workshops in more cities.'}}]}
+LG_FAQ = {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": 'What is fabric laminated glass?', "acceptedAnswer": {"@type": "Answer", "text": 'A fabric, mesh or filament layer sealed between two sheets of glass with a clear interlayer. The pattern stays protected inside the glass, and the glass holds together if it breaks.'}},{"@type": "Question", "name": 'What thicknesses does Sekkei offer?', "acceptedAnswer": {"@type": "Answer", "text": 'Loom comes in 5 mm and 9 mm, and Filament in 9 mm. Every piece is cut to your measured size.'}},{"@type": "Question", "name": 'Where can I see it in Bangalore?', "acceptedAnswer": {"@type": "Answer", "text": 'At Pearl Concept, 31 Sankeshwar Nanda, Vanivilas Road, Basavanagudi, Monday to Saturday, 10 am to 7 pm. You can also browse every pattern on sekkei.in.'}},{"@type": "Question", "name": 'Do you install it outside Bangalore?', "acceptedAnswer": {"@type": "Answer", "text": 'Yes. Sekkei designs, makes and installs across India, with a showroom in Hyderabad and partner workshops in more cities.'}}]}
 LG_PRODUCT = {"@type": "Product", "name": "Sekkei laminated glass", "brand": {"@id": SITE + "sekkei.html#brand"},
-              "description": "Laminated glass in four ranges, Loom woven fabric, Filament threads, Motif patterns and Hue colour, cut to size and installed by Sekkei.",
+              "description": "Laminated glass in two ranges, Loom woven fabric and Filament threads, 5 mm and 9 mm, cut to size and installed by Sekkei.",
               "image": OG_IMAGE, "category": "Laminated glass"}
 page("laminated-glass.html", "Fabric Laminated Glass Bangalore | Sekkei Laminated Glass",
-     "Sekkei laminated glass in four ranges, Loom, Filament, Motif and Hue, for partitions, doors and wardrobes. See samples at Pearl Concept, Bangalore.",
+     "Fabric and filament laminated glass in 5 mm and 9 mm: Sekkei Loom and Filament, for partitions, doors and wardrobes. See samples at Pearl Concept, Bangalore.",
      lg, current="laminated-glass.html", theme="black", schema=[LG_PRODUCT, LG_FAQ, crumbs(("Laminated glass", "laminated-glass.html"))], priority=0.9,
-     keywords="fabric laminated glass, designer fabric laminated glass, tinted laminated glass, patterned laminated glass, coloured glass partition, laminated glass Bangalore, fabric glass partition, decorative laminated glass, mesh laminated glass, laminated toughened sandwich glass, reeded glass, filament glass")
+     keywords="fabric laminated glass, designer fabric laminated glass, laminated glass Bangalore, fabric glass partition, decorative laminated glass, mesh laminated glass, laminated toughened sandwich glass, reeded glass, filament glass")
+
+# ================================================================ SEKKEI GLASS (all kinds)
+gl = page_head("Sekkei glass", "Glass for<br>every opening.",
+    "Laminated, figured, tinted and plain glass for Sekkei doors, partitions, shutters and wardrobes, cut to your measured size in our workshop.",
+    '<a class="btn btn--solid" href="#ranges">See the ranges</a><a class="btn" href="pearl-concept.html">See samples at Pearl Concept</a>')
+gl += f"""
+  <section class="lgranges" id="ranges" data-theme-zone="mist">
+    <h2 class="sec-title" data-reveal>Five kinds of glass</h2>
+    <div class="granges granges--5">{glass_ranges()}</div>
+  </section>
+"""
+gl += glass_try().replace('<a class="btn btn--solid" href="glass.html">Explore Sekkei glass</a>', '<a class="btn btn--solid" href="laminated-glass.html">Laminated glass in depth</a>')
+gl += f"""
+  <section class="swatches" data-theme-zone="white">
+    <div class="sec-row" data-reveal><h2 class="sec-title">From each range</h2><a class="more" href="https://www.sekkei.in" rel="noopener">See every glass on sekkei.in</a></div>
+    <p class="swatches__note" data-reveal>Drawn to show the character of each glass. See the real glass at Pearl Concept or on sekkei.in before you choose.</p>
+    {glass_swatches()}
+  </section>
+
+  <section class="cards3" data-theme-zone="white">
+    <h2 class="sec-title" data-reveal>Made for your opening</h2>
+    <div class="cards3__grid">
+      <div data-reveal><h3>Cut to size</h3><p>Every piece is cut to your site measurements and checked against the sheet size before cutting.</p></div>
+      <div data-reveal><h3>Toughened where it matters</h3><p>Glass can be toughened for doors, partitions and shower cubicles, where safety needs it.</p></div>
+      <div data-reveal><h3>Framed by Sekkei</h3><p>Fitted into Sekkei profiles in the finish you choose, and installed by our own team.</p></div>
+    </div>
+  </section>
+"""
+GL_FAQ = {"@type": "FAQPage", "mainEntity": [
+    {"@type": "Question", "name": "What is the difference between laminated, figured and tinted glass?", "acceptedAnswer": {"@type": "Answer", "text": "Laminated glass (Loom and Filament) has fabric or fine threads sealed between two sheets of glass. Figured glass (Motif) has a texture such as fluted, Hi-Cross or honeycomb rolled into the glass itself. Tinted figured glass (Hue) is figured glass with a bronze or grey tint."}},
+    {"@type": "Question", "name": "Which figured glass does Sekkei offer?", "acceptedAnswer": {"@type": "Answer", "text": "Fluted (8 mm), slim fluted (5 mm), Hi-Cross (6 mm) and honeycomb (5 mm), as well as clear and frosted plain glass."}},
+    {"@type": "Question", "name": "Where can I see Sekkei glass in Bangalore?", "acceptedAnswer": {"@type": "Answer", "text": "At Pearl Concept, 31 Sankeshwar Nanda, Vanivilas Road, Basavanagudi, Monday to Saturday, 10 am to 7 pm."}}]}
+gl += '<section class="faq" data-theme-zone="white"><h2 class="sec-title" data-reveal>Questions</h2><div class="faq__list">' + "".join(
+    f'<details class="faq__item" data-reveal><summary>{E(q["name"])}</summary><p>{E(q["acceptedAnswer"]["text"])}</p></details>' for q in GL_FAQ["mainEntity"]) + '</div></section>'
+gl += cta("Choose your glass", "See samples at Pearl Concept, or browse and price every glass on sekkei.in.",
+    '<a class="btn btn--solid" href="https://www.sekkei.in" rel="noopener">Browse on sekkei.in</a><a class="btn" href="contact.html">Ask for a quote</a>')
+page("glass.html", "Fluted, Tinted & Laminated Glass Bangalore | Sekkei Glass",
+     "Sekkei glass: Loom and Filament laminated glass, Motif figured glass (fluted, Hi-Cross, honeycomb), Hue tinted figured glass, and clear and frosted glass, cut to size.",
+     gl, current="glass.html", schema=[GL_FAQ, crumbs(("Glass", "glass.html"))], priority=0.9,
+     keywords="fluted glass Bangalore, figured glass, reeded glass, honeycomb glass, tinted glass, bronze glass, grey glass, frosted glass, toughened glass, laminated glass, fabric glass, glass partition Bangalore, Sekkei glass")
 
 # ================================================================ PEARL CONCEPT
 pearl = walk_section()

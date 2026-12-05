@@ -100,7 +100,25 @@ def scene(kind):
 
 
 # =================================================================== glass families (generated swatches)
-def _sw(pattern_defs, fill, name, tint="#e9eef0", w=240, h=300):
+_SWN = [0]
+
+
+def _uniq(svg):
+    """give every id in one swatch a suffix, so the same swatch can appear twice on a page"""
+    import re
+    _SWN[0] += 1
+    k = f"_{_SWN[0]}"
+    ids = set(re.findall(r'id="([^"]+)"', svg))
+    for i in ids:
+        svg = svg.replace(f'id="{i}"', f'id="{i}{k}"').replace(f'url(#{i})', f'url(#{i}{k})')
+    return svg
+
+
+def _sw(*a, **kw):
+    return _uniq(_sw0(*a, **kw))
+
+
+def _sw0(pattern_defs, fill, name, tint="#e9eef0", w=240, h=300):
     pid = "p" + str(H(name))
     return (f'<svg class="gsw" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" role="img" aria-label="{E(name)}">'
             f'<defs><pattern id="{pid}" patternUnits="userSpaceOnUse" {pattern_defs[0]}>{pattern_defs[1]}</pattern>'
@@ -173,6 +191,27 @@ def _hue(c1, c2, name):
                name, tint=c2)
 
 
+def _reed(step, hi, lo, name):
+    gid = "r" + str(H(name))
+    return (f'width="{step}" height="20"', f'<linearGradient id="{gid}" x1="0" x2="1"><stop offset="0" stop-color="{lo}" stop-opacity=".55"/><stop offset=".35" stop-color="{hi}" stop-opacity=".9"/>'
+            f'<stop offset=".7" stop-color="{lo}" stop-opacity=".25"/><stop offset="1" stop-color="{lo}" stop-opacity=".6"/></linearGradient><rect width="{step}" height="20" fill="url(#{gid})"/>')
+
+
+def _hicross(hi, lo):
+    return ('width="14" height="14"', f'<path d="M0 0L14 14M14 0L0 14" stroke="{lo}" stroke-width="2.6" stroke-opacity=".9"/><path d="M0 1.5L12.5 14M1.5 0L14 12.5" stroke="{hi}" stroke-width="1.2" stroke-opacity=".95"/>')
+
+
+def _honey(hi, lo):
+    return ('width="24" height="41.6"', f'<path d="M12 0l12 6.9v13.9L12 27.7L0 20.8V6.9zM0 20.8v13.9l12 6.9M24 20.8v13.9l-12 6.9" fill="none" stroke="{lo}" stroke-width="2.4" stroke-opacity=".9"/>'
+            f'<path d="M12 2l10 5.8v11.6L12 25.6" fill="none" stroke="{hi}" stroke-width="1.4" stroke-opacity="1"/>')
+
+
+def _frost(name):
+    fid = "f" + str(H(name))
+    return ('width="240" height="300"', f'<filter id="{fid}"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0"/></filter>'
+            f'<rect width="240" height="300" fill="#f7f9fa"/><rect width="240" height="300" filter="url(#{fid})"/>')
+
+
 GLASS_FAMILIES = [
     ("loom", "Loom", "Woven fabric and fine mesh sealed between two sheets of glass. Basket, band, herringbone and mesh weaves in soft blush, champagne, bronze and carbon.", "5 mm and 9 mm", [
         ("Loom Blush", lambda n: _sw(_weave("#d9c3bb", "#efe2dc", 7), "", n, "#eadad3")),
@@ -186,19 +225,26 @@ GLASS_FAMILIES = [
         ("Filament Silver", lambda n: _sw(('width="10" height="10"', ""), _filament_paths("#9aa0a6", 14, amp=5, seed=5), n, "#eef1f3")),
         ("Filament Reeded", lambda n: _sw(('width="10" height="10"', ""), _filament_paths("#b8693a", 10, seed=2) + _reeds(), n, "#e9e4dc")),
     ]),
-    ("motif", "Motif", "Patterns you can read from across the room: cane, leaf, lattice and lace, held inside the glass so they never wear.", None, [
-        ("Motif Cane", lambda n: _sw(_cane("#c9bba3"), "", n, "#4b4a48")),
-        ("Motif Leaf", lambda n: _sw(('width="10" height="10"', ""), _leaves("#a9744b"), n, "#ece6dc")),
-        ("Motif Lattice", lambda n: _sw(_lattice("#8f7a5c"), "", n, "#efeae2")),
-        ("Motif Lace", lambda n: _sw(_dots("#55606e"), "", n, "#e8ecef")),
+    ("motif", "Motif", "Figured glass: a texture rolled into the glass itself, so it softens the view while light still pours through. Fluted, slim fluted, Hi-Cross and honeycomb.", "5 mm to 8 mm", [
+        ("Fluted", lambda n: _sw(_reed(16, "#ffffff", "#9fb2b8", n), "", n, "#dce6e9")),
+        ("Slim fluted", lambda n: _sw(_reed(8, "#ffffff", "#9fb2b8", n), "", n, "#dce6e9")),
+        ("Hi-Cross", lambda n: _sw(_hicross("#ffffff", "#8fa4ab"), "", n, "#d8e3e6")),
+        ("Honeycomb", lambda n: _sw(_honey("#ffffff", "#8ea2a9"), "", n, "#d9e4e7")),
     ]),
-    ("hue", "Hue", "Colour through glass. Tinted interlayers from soft smoke and bronze to sage and rose, for colour that light passes through.", None, [
-        ("Hue Smoke", lambda n: _hue("#9aa0a6", "#6d7378", n)),
-        ("Hue Bronze", lambda n: _hue("#b59474", "#7d5c42", n)),
-        ("Hue Sage", lambda n: _hue("#b9c8b4", "#7f9579", n)),
-        ("Hue Rose", lambda n: _hue("#e8c5c0", "#c49690", n)),
+    ("hue", "Hue", "Tinted figured glass: the same rolled textures in a tint, for privacy with warmth or depth. Bronze and grey, fluted or patterned.", None, [
+        ("Hue Bronze fluted", lambda n: _sw(_reed(16, "#c9a98a", "#5e4231", n), "", n, "#8a6a52")),
+        ("Hue Grey fluted", lambda n: _sw(_reed(16, "#b4b9bd", "#4c5155", n), "", n, "#6f7478")),
+        ("Hue Bronze honeycomb", lambda n: _sw(_honey("#d2b394", "#5e4231"), "", n, "#86664f")),
+        ("Hue Grey Hi-Cross", lambda n: _sw(_hicross("#c0c5c9", "#4c5155"), "", n, "#6d7276")),
+    ]),
+    ("plain", "Plain", "Clear and frosted glass for doors, partitions and shutters, cut to your size and toughened where safety needs it.", None, [
+        ("Clear", lambda n: _sw(('width="10" height="10"', ""), "", n, "#e7f0f2")),
+        ("Frosted", lambda n: _sw(_frost(n), "", n, "#eef1f2")),
     ]),
 ]
+
+ITEM_THK = {"Fluted": "8 mm", "Slim fluted": "5 mm", "Hi-Cross": "6 mm", "Honeycomb": "5 mm"}
+GLASS_KIND = {"loom": "Laminated", "filament": "Laminated", "motif": "Figured", "hue": "Tinted figured", "plain": "Plain"}
 
 
 def glass_swatch(name):
@@ -215,7 +261,6 @@ def _lace(c):
             f'<circle cx="0" cy="28" r="4" fill="none" stroke="{c}" stroke-width="1"/><circle cx="28" cy="28" r="4" fill="none" stroke="{c}" stroke-width="1"/>')
 
 
-GLASS_FAMILIES[2][4][3] = ("Motif Lace", lambda n: _sw(_lace("#4f5966"), "", n, "#e8ecef"))
 
 
 # =================================================================== Sekkei Core
@@ -432,7 +477,7 @@ def loop_section(r="", zone="green", page_link=True, heading="Nothing goes to wa
 
 
 # =================================================================== home: numbers, glass try-on, 3D profile
-NUMBERS = [("2001", "the year Kaashni started building doors and partitions in Bengaluru"), ("4", "laminated glass ranges: Loom, Filament, Motif and Hue"),
+NUMBERS = [("2001", "the year Kaashni started building doors and partitions in Bengaluru"), ("5", "kinds of Sekkei glass: Loom and Filament laminated, Motif figured, Hue tinted and plain"),
            ("100+", "aluminium profiles in the Sekkei catalogue"), ("8", "profile finishes, from matte black to wood grain"),
            ("3", "spaces at our Bengaluru hub: a workshop and two warehouses"), ("2", "showrooms: Pearl Concept in Bengaluru and Sekkei in Hyderabad")]
 
@@ -451,7 +496,7 @@ def glass_try(r=""):
     return f"""<section class="gtry" data-tryglass data-theme-zone="white" aria-labelledby="gtry-title">
     <div class="gtry__head" data-reveal>
       <h2 id="gtry-title" class="gtry__title">Try the glass.</h2>
-      <p class="gtry__lede">Tap a pattern and watch it fill the doors. Four ranges, from woven Loom fabric to Filament threads, Motif patterns and Hue colour.</p>
+      <p class="gtry__lede">Tap a glass and watch it fill the doors: Loom and Filament laminated glass, Motif figured glass, Hue tinted figured glass, or plain clear and frosted.</p>
     </div>
     <div class="gtry__grid">
       <div class="gtry__scene">{scene("telescopic").replace('scene scene--telescopic', 'scene scene--telescopic scene--try', 1)}</div>
@@ -460,7 +505,7 @@ def glass_try(r=""):
         <div class="gtry__sws">{sws}</div>
         <p class="gtry__now" data-gtry-now>Clear glass</p>
         <p class="gtry__note">Drawn to show each range's character. See the real glass at Pearl Concept or on sekkei.in.</p>
-        <a class="btn btn--solid" href="{r}laminated-glass.html">Explore laminated glass</a>
+        <a class="btn btn--solid" href="{r}glass.html">Explore Sekkei glass</a>
       </div>
     </div>
   </section>"""
