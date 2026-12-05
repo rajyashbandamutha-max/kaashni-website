@@ -222,7 +222,8 @@ def work_section(projects, title, r="", zone="white"):
 
 
 # ---------------------------------------------------------------- home
-home = open(os.path.join(ROOT, "src/home.html")).read()
+HANDLES = open(os.path.join(ROOT, "src/handles.html")).read().rstrip()
+home = open(os.path.join(ROOT, "src/home.html")).read().replace("{{HANDLES}}", HANDLES)
 home = home.replace("{{HOME_WORK}}", work_section(PROJECTS[:3], "Recent work"))
 home = home.replace("{{HOME_JOURNAL}}", f"""<section class="journal-teaser" data-theme-zone="white">
     <div class="sec-row"><h2 class="sec-title">From the journal</h2><a class="more" href="blog.html">All articles</a></div>
@@ -243,19 +244,7 @@ pearl += """
         <p class="venture__lede">Hardware is chosen by hand. A catalogue can't tell you how a hinge closes or how a handle sits in your palm.</p>
         <p>At Pearl Concept every piece is mounted and working, in every finish we stock, with Hettich, Häfele and Indaux side by side. Open the drawers, slide the doors, compare the finishes in daylight.</p>
       </div>
-      <figure class="finishes" aria-label="Finishes on display">
-        <div class="finishes__bars">
-          <span class="bar" style="--h:.92;--c1:#2a2522;--c2:#5a524c" data-name="Matte black"></span>
-          <span class="bar" style="--h:.78;--c1:#b9776a;--c2:#efc1b2" data-name="Rose gold"></span>
-          <span class="bar" style="--h:.98;--c1:#a68436;--c2:#f1d98a" data-name="Brush gold"></span>
-          <span class="bar" style="--h:.70;--c1:#b9a37f;--c2:#f3e7cf" data-name="Champagne"></span>
-          <span class="bar" style="--h:.86;--c1:#3b2418;--c2:#7c5640" data-name="Coffee brown"></span>
-          <span class="bar bar--wood" style="--h:.64;--c1:#c9a27a;--c2:#e8cfae" data-name="Light wood"></span>
-          <span class="bar bar--wood" style="--h:.82;--c1:#8a5a35;--c2:#b98858" data-name="Medium wood"></span>
-          <span class="bar bar--wood" style="--h:.74;--c1:#4a2d1c;--c2:#7a4f33" data-name="Dark wood"></span>
-        </div>
-        <figcaption>Anodised and wood-grain finishes, on display at the centre.</figcaption>
-      </figure>
+      {{HANDLES}}
     </div>
   </section>
 
@@ -273,6 +262,7 @@ pearl += """
     ("Leave with a schedule", "You go home with a hardware list for the whole project, with prices."),
 ]) + cta("31 Ragavanagar, Mysore Road", "Open Monday to Saturday, 11 am to 6 pm. Closed on Sundays.",
     '<a class="btn btn--solid" href="https://www.google.com/maps/search/?api=1&amp;query=31+Ragavanagar+Mysore+Road+Bengaluru+560026" rel="noopener">Get directions</a><a class="btn" href="contact.html">Contact us</a>')
+pearl = pearl.replace("{{HANDLES}}", HANDLES)
 page("pearl-concept.html", "Pearl Concept — hardware experience centre, Bengaluru",
      "Try door handles, furniture hardware and partitions before you buy, at Pearl Concept on Mysore Road, Bengaluru.",
      pearl, current="pearl-concept.html")
