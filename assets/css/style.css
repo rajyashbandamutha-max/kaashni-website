@@ -74,6 +74,7 @@ h1, h2, h3, h4, p { margin: 0; }
 }
 .nav__mark {
   font-weight: 600; font-size: 1.15rem; letter-spacing: -.02em; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 9px;
 }
 .nav__links { list-style: none; display: flex; gap: clamp(14px, 2.4vw, 34px); margin: 0; padding: 0; align-items: center; }
 .nav a { text-decoration: none; font-weight: 400; opacity: .85; }
@@ -574,3 +575,57 @@ h1, h2, h3, h4, p { margin: 0; }
   .marquee__row li[aria-hidden] { display: none; }
   .since__line::before { transform: none; }
 }
+
+/* ---------- Kaashni logo ---------- */
+.logo__mark { fill: var(--accent); }
+.logo__dot { fill: #ED1C24; transform-box: fill-box; transform-origin: center; }
+.logo__ring { fill: none; stroke: #ED1C24; stroke-width: 2.4; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.nav__logo { height: 30px; width: auto; overflow: visible; }
+.nav__mark:hover .logo__dot, .nav__mark:focus-visible .logo__dot { animation: dot-pop .6s var(--ease); }
+.nav__mark:hover .logo__ring, .nav__mark:focus-visible .logo__ring { animation: dot-ring 1s var(--ease); }
+@keyframes dot-pop { 40% { transform: scale(1.6); } }
+@keyframes dot-ring { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(5); } }
+
+/* opening animation, once per visit */
+.splash { display: none; }
+html.intro .splash {
+  display: grid; place-items: center; position: fixed; inset: 0; z-index: 200; background: #fff;
+  animation: splash-out .8s cubic-bezier(.6,0,.2,1) 2.3s forwards;
+}
+html.intro body { overflow: hidden; }
+.splash__inner { display: grid; justify-items: center; gap: 18px; }
+.splash__logo { width: clamp(120px, 28vw, 200px); height: auto; overflow: visible; }
+.splash .logo__mark { animation: mark-in 1.1s cubic-bezier(.22,.9,.18,1) both; }
+.splash .logo__dot { animation: dot-in .7s cubic-bezier(.34,1.56,.64,1) 1s both, dot-glow 1.4s ease-in-out 1.7s both; }
+.splash .logo__ring { animation: dot-ring 1.1s cubic-bezier(.22,.9,.18,1) 1.45s forwards; }
+.splash__word { font-size: clamp(1.4rem, 4vw, 2rem); font-weight: 600; letter-spacing: -.02em; color: #1d1d1f; animation: word-in .9s var(--ease) .55s both; }
+@keyframes mark-in { from { opacity: 0; transform: translateY(24px) scale(.92); filter: blur(10px); } }
+@keyframes dot-in { from { transform: scale(0); } 60% { transform: scale(1.8); } to { transform: scale(1); } }
+@keyframes dot-glow { 50% { filter: drop-shadow(0 0 6px rgba(237,28,36,.9)); } }
+@keyframes word-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes splash-out { to { opacity: 0; transform: scale(1.08); visibility: hidden; } }
+
+/* footer brand */
+.foot__brand { display: flex; align-items: flex-end; gap: 2vw; padding-bottom: 1vw; }
+.foot__logo { height: 17vw; width: auto; flex: none; margin-bottom: 2.6vw; opacity: var(--fo, 1); transform: translateY(calc((1 - var(--fo, 1)) * 8vw)); }
+.foot .foot__word { font-size: 21vw; }
+
+/* ---------- mobile polish ---------- */
+@media (max-width: 720px) {
+  .hero__behind { padding: calc(72px + 6vh) var(--pad) calc(var(--pad) + 56px); gap: 20px; }
+  .hero__title { font-size: clamp(2.8rem, 13vw, 4.2rem); }
+  .hero__lede { font-size: 1.05rem; max-width: none; }
+  .hero__caption { display: none; }
+  .door__pull { width: 6px; }
+  .statement { height: 180vh; }
+  .phead { padding-top: calc(52px + 9vh); }
+  .phead__lede { font-size: 1.2rem; }
+  .venture { padding-top: 12vh; }
+  .way__title { font-size: clamp(2.6rem, 12vw, 4rem); }
+  .way__stage { padding-top: 80px; }
+  .index__table tbody th { font-size: 1.7rem; }
+  .nav__logo { height: 26px; }
+  .foot__cols { grid-template-columns: 1fr 1fr; gap: 24px; }
+  .btn { min-height: 44px; padding: 0 20px; }
+}
+@media (prefers-reduced-motion: reduce) { html.intro .splash { display: none; } }
