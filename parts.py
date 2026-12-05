@@ -102,7 +102,7 @@ def scene(kind):
 # =================================================================== glass families (generated swatches)
 def _sw(pattern_defs, fill, name, tint="#e9eef0", w=240, h=300):
     pid = "p" + str(H(name))
-    return (f'<svg class="gsw" viewBox="0 0 {w} {h}" role="img" aria-label="{E(name)}">'
+    return (f'<svg class="gsw" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" role="img" aria-label="{E(name)}">'
             f'<defs><pattern id="{pid}" patternUnits="userSpaceOnUse" {pattern_defs[0]}>{pattern_defs[1]}</pattern>'
             f'<linearGradient id="{pid}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".28" stop-color="#fff" stop-opacity="0"/>'
             f'<stop offset=".5" stop-color="#fff" stop-opacity=".18"/><stop offset=".62" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'
@@ -110,7 +110,7 @@ def _sw(pattern_defs, fill, name, tint="#e9eef0", w=240, h=300):
             f'<rect width="{w}" height="{h}" rx="14" fill="url(#{pid})"/>{fill}'
             f'<rect class="gsw__sheen" width="{w}" height="{h}" rx="14" fill="url(#{pid}s)"/>'
             f'<rect x=".75" y=".75" width="{w - 1.5}" height="{h - 1.5}" rx="13.5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/>'
-            f'<text x="{w - 16}" y="{h - 16}" text-anchor="end" class="gsw__mark">SEKKEI</text></svg>')
+            f'<text x="{w - 16}" y="{h - 16}" text-anchor="end" class="gsw__mark" fill="#fff" fill-opacity=".75" font-size="9" font-family="Inter, Arial, sans-serif" font-weight="600" letter-spacing="2">SEKKEI</text></svg>')
 
 
 def _weave(c1, c2, s=8):
@@ -353,7 +353,7 @@ WALK_CAPS = [
     ("Step inside Pearl Concept.", "Our hardware experience centre on Vanivilas Road, Basavanagudi. Keep scrolling to walk through it."),
     ("The handle wall.", "Pull handles of every length and finish, mounted on full-height door panels so you can hold them and see them at real scale."),
     ("Backlit display niches.", "Knobs, levers and cabinet handles in lit niches along the wall, arranged so you can compare finishes side by side."),
-    ("Sit down and plan.", "Bring your floor plan to the long counter. We go through every door and cabinet with you, and you leave with a hardware list."),
+    ("Sit down and plan.", "Bring your floor plan to the long counter or the round oak table. We go through every door and cabinet with you, and you leave with a hardware list."),
     ("Sekkei, in person.", "Samples of Sekkei laminated glass and profiles are here too, so you can choose the glass, the frame and the handle together."),
 ]
 
@@ -429,3 +429,66 @@ def loop_section(r="", zone="green", page_link=True, heading="Nothing goes to wa
       <div class="loop__fig">{loop_svg()}</div>
     </div>
   </section>"""
+
+
+# =================================================================== home: numbers, glass try-on, 3D profile
+NUMBERS = [("2001", "the year Kaashni started building doors and partitions in Bengaluru"), ("4", "laminated glass ranges: Loom, Filament, Motif and Hue"),
+           ("100+", "aluminium profiles in the Sekkei catalogue"), ("8", "profile finishes, from matte black to wood grain"),
+           ("3", "spaces at our Bengaluru hub: a workshop and two warehouses"), ("2", "showrooms: Pearl Concept in Bengaluru and Sekkei in Hyderabad")]
+
+
+def numbers_band(zone="white"):
+    items = "".join(f'<div class="num" data-reveal><strong data-count="{E(n)}">{E(n)}</strong><span>{E(t)}</span></div>' for n, t in NUMBERS)
+    return f"""<section class="nums" data-theme-zone="{zone}" aria-label="Kaashni in numbers">
+    <div class="nums__grid">{items}</div>
+  </section>"""
+
+
+def glass_try(r=""):
+    tabs = "".join(f'<button class="chip gtry__tab" data-fam="{slug}" aria-pressed="{str(i == 0).lower()}">{E(name)}</button>' for i, (slug, name, _, _, _) in enumerate(GLASS_FAMILIES))
+    sws = "".join(f'<button class="gtry__sw" data-fam="{slug}" data-name="{E(n)}" aria-label="Show {E(n)} on the doors"{" hidden" if slug != "loom" else ""}>{fn(n)}<span>{E(n)}</span></button>'
+                  for slug, name, _, _, items in GLASS_FAMILIES for n, fn in items)
+    return f"""<section class="gtry" data-tryglass data-theme-zone="white" aria-labelledby="gtry-title">
+    <div class="gtry__head" data-reveal>
+      <h2 id="gtry-title" class="gtry__title">Try the glass.</h2>
+      <p class="gtry__lede">Tap a pattern and watch it fill the doors. Four ranges, from woven Loom fabric to Filament threads, Motif patterns and Hue colour.</p>
+    </div>
+    <div class="gtry__grid">
+      <div class="gtry__scene">{scene("telescopic").replace('scene scene--telescopic', 'scene scene--telescopic scene--try', 1)}</div>
+      <div class="gtry__pick">
+        <div class="gtry__tabs" role="group" aria-label="Glass range">{tabs}</div>
+        <div class="gtry__sws">{sws}</div>
+        <p class="gtry__now" data-gtry-now>Clear glass</p>
+        <p class="gtry__note">Drawn to show each range's character. See the real glass at Pearl Concept or on sekkei.in.</p>
+        <a class="btn btn--solid" href="{r}laminated-glass.html">Explore laminated glass</a>
+      </div>
+    </div>
+  </section>"""
+
+
+P3_PROFILES = [("post", "Partition post"), ("frame", "Shutter frame"), ("handle", "Slim handle"), ("track", "Telescopic track")]
+P3_FINISHES = [("black", "Matte black", "#1f1f21"), ("champagne", "Champagne", "#c6ae86"), ("gold", "Brushed gold", "#c9a24a"), ("rose", "Rose gold", "#cf9f8c"),
+               ("coffee", "Coffee brown", "#4a3426"), ("silver", "Silver", "#c9cdd2"), ("oak", "Light wood grain", "#c39a6b"), ("walnut", "Dark wood grain", "#5e3f2a")]
+
+
+def profile_section(r=""):
+    profs = "".join(f'<button class="chip" data-prof="{k}" aria-pressed="{str(k == "post").lower()}">{E(n)}</button>' for k, n in P3_PROFILES)
+    fins = "".join(f'<button class="p3__fin" data-fin="{k}" aria-pressed="{str(k == "champagne").lower()}" aria-label="{E(n)}" title="{E(n)}" style="--c:{c}"></button>' for k, n, c in P3_FINISHES)
+    return f"""<section class="p3" data-profile3d data-theme-zone="black" aria-labelledby="p3-title">
+    <div class="p3__stage">
+      <div class="p3__text">
+        <p class="core__n">Sekkei profiles</p>
+        <h2 id="p3-title" class="p3__title">Aluminium,<br>extruded to order.</h2>
+        <p class="p3__lede">Every Sekkei system starts as an aluminium profile. More than a hundred of them, from slim handles to partition posts and telescopic tracks, in anodised metal and wood-grain finishes.</p>
+        <div class="p3__chips" role="group" aria-label="Profile">{profs}</div>
+        <div class="p3__fins" role="group" aria-label="Finish">{fins}</div>
+        <p class="p3__label" data-p3-label>Partition post · 45 × 45 mm · Champagne</p>
+        <p class="p3__note">Sections drawn for illustration. See every profile, drawn to scale, on sekkei.in.</p>
+        <a class="btn btn--solid" href="https://www.sekkei.in" rel="noopener">Browse profiles on sekkei.in</a>
+      </div>
+      <div class="p3__view"><canvas aria-label="A 3D aluminium profile. Scroll to extrude and turn it."></canvas></div>
+    </div>
+  </section>"""
+
+
+HANDLES_HOME = None

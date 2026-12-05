@@ -19,7 +19,7 @@ TODAY = date.today().isoformat()
 BUILT = []  # (path, priority) for the sitemap
 
 E = lambda s: html.escape(str(s), quote=True)
-from parts import scene, GLASS_FAMILIES, glass_swatch, core_section, ar_zone, IMPORT_MAP, walk_section, walk_background, loop_section
+from parts import numbers_band, glass_try, profile_section, scene, GLASS_FAMILIES, glass_swatch, core_section, ar_zone, IMPORT_MAP, walk_section, walk_background, loop_section
 MONTHS = "January February March April May June July August September October November December".split()
 
 
@@ -139,7 +139,7 @@ def page(path, title, desc, body, current=None, theme="white", schema=(), keywor
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{r}assets/css/style.css">
 <link rel="stylesheet" href="{r}assets/css/motion.css">
-{IMPORT_MAP if 'data-arz' in body else ''}
+{IMPORT_MAP if ('data-arz' in body or 'data-profile3d' in body) else ''}
 <script type="application/ld+json">{json.dumps(graph, ensure_ascii=False)}</script>
 {extra_head}
 </head>
@@ -211,6 +211,7 @@ def page(path, title, desc, body, current=None, theme="white", schema=(), keywor
 <script src="{r}assets/js/site.js" defer></script>
 <script src="{r}assets/js/motion.js" defer></script>
 {'<script type="module" src="' + r + 'assets/js/ar-zone.js"></script>' if "data-arz" in body else ""}
+{'<script type="module" src="' + r + 'assets/js/profile3d.js"></script>' if "data-profile3d" in body else ""}
 </body>
 </html>
 """
@@ -521,6 +522,19 @@ parts = {
     "{{GLASS_TEASER}}": glass_teaser(),
     "{{AR_AI}}": core_section() + ar_zone(compact=True),
     "{{WALK_BG}}": walk_background(),
+    "{{NUMBERS}}": numbers_band(),
+    "{{GLASS_TRY}}": glass_try(),
+    "{{PROFILE3D}}": profile_section(),
+    "{{HANDLES_SEC}}": f"""<section class="venture venture--pearl venture--handles" data-scrub="pearl" data-theme-zone="mist" aria-labelledby="handles-title">
+    <div class="venture__body">
+      <div class="venture__copy" data-reveal>
+        <h2 id="handles-title" class="sec-title">Handles you can hold.</h2>
+        <p class="venture__lede">Long pulls, knurled knobs and levers in brass, gold and black, mounted on real doors at Pearl Concept.</p>
+        <div class="venture__actions"><a class="btn btn--solid" href="pearl-concept.html">See what's at Pearl Concept</a></div>
+      </div>
+      {HANDLES}
+    </div>
+  </section>""",
     "{{LOOP}}": loop_section(),
     "{{MAP}}": presence_map(),
     "{{HOME_CLIENTS}}": clients_marquee(),
