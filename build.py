@@ -409,7 +409,8 @@ def presence_map(r="", zone="white"):
         <ul class="map__legend"><li><i class="lg lg--hub"></i>Hub and workshop</li><li><i class="lg lg--show"></i>Showroom</li><li><i class="lg lg--proj"></i>Project</li></ul>
       </div>
       <svg class="map__svg" viewBox="0 40 1000 380" role="img" aria-label="World map showing Sekkei in Bengaluru, Hyderabad and Mysuru, with project locations">
-        <path class="map__land" d="{WORLD["world"]}"/><path class="map__india" d="{WORLD["india"]}"/>
+        <defs><mask id="map-no-india" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="500"><rect width="1000" height="500" fill="#fff"/><path d="{WORLD["india"]}" fill="#000" stroke="#000" stroke-width=".6"/></mask></defs>
+        <path class="map__land" mask="url(#map-no-india)" d="{WORLD["world"]}"/><path class="map__india" d="{WORLD["india"]}"/>
         <g class="map__dots" data-map-dots>{''.join(dots)}</g>
       </svg>
     </div>
