@@ -19,6 +19,7 @@ TODAY = date.today().isoformat()
 BUILT = []  # (path, priority) for the sitemap
 
 E = lambda s: html.escape(str(s), quote=True)
+from parts import scene, GLASS_FAMILIES, glass_swatch, core_section, ar_zone, IMPORT_MAP, walk_section, walk_background, loop_section
 MONTHS = "January February March April May June July August September October November December".split()
 
 
@@ -70,8 +71,8 @@ SOCIAL = ["https://www.instagram.com/wearekaashni", "https://in.linkedin.com/com
 
 # ---------------------------------------------------------------- structured data (schema.org)
 ORG = {
-    "@type": "Organization", "@id": SITE + "#org", "name": "Kaashni", "legalName": "Kaashni Pvt. Ltd.",
-    "alternateName": "Kaashni Hardwaress", "url": SITE, "logo": SITE + "assets/img/logo.svg",
+    "@type": "Organization", "@id": SITE + "#org", "name": "Kaashni Hardwaress", "legalName": "Kaashni Hardwaress",
+    "alternateName": "Kaashni", "url": SITE, "logo": SITE + "assets/img/logo.svg",
     "foundingDate": "2001", "founder": {"@type": "Person", "name": "Prakashchand Bandamutha"},
     "email": "hi@kaashni.co.in", "telephone": "+91-8310259073", "sameAs": SOCIAL,
     "brand": [{"@id": SITE + "sekkei.html#brand"}, {"@id": SITE + "pearl-concept.html#store"}],
@@ -87,7 +88,7 @@ PEARL = {
     "url": SITE + "pearl-concept.html", "telephone": "+91-9148441885", "image": OG_IMAGE,
     "address": {"@type": "PostalAddress", "streetAddress": "31, Sankeshwar Nanda, Vanivilas Road, Shankarpuram, Basavanagudi",
                 "addressLocality": "Bengaluru", "addressRegion": "Karnataka", "postalCode": "560004", "addressCountry": "IN"},
-    "geo": {"@type": "GeoCoordinates", "latitude": 12.9465, "longitude": 77.5703},
+    "geo": {"@type": "GeoCoordinates", "latitude": 12.9483866, "longitude": 77.5699671},
     "hasMap": MAPS_PEARL, "openingHoursSpecification": [{"@type": "OpeningHoursSpecification",
         "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "opens": "10:00", "closes": "19:00"}],
     "parentOrganization": {"@id": SITE + "#org"},
@@ -137,6 +138,8 @@ def page(path, title, desc, body, current=None, theme="white", schema=(), keywor
 <link rel="preconnect" href="https://static.wixstatic.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{r}assets/css/style.css">
+<link rel="stylesheet" href="{r}assets/css/motion.css">
+{IMPORT_MAP if 'data-arz' in body else ''}
 <script type="application/ld+json">{json.dumps(graph, ensure_ascii=False)}</script>
 {extra_head}
 </head>
@@ -167,7 +170,7 @@ def page(path, title, desc, body, current=None, theme="white", schema=(), keywor
         <li><a href="{r}sekkei.html">Sekkei</a></li>
         <li><a href="{r}laminated-glass.html">Laminated glass</a></li>
         <li><a href="{r}pearl-concept.html">Pearl Concept</a></li>
-        <li><a href="https://www.sekkei.in/ar-zone" rel="noopener">Sekkei AR Zone</a></li>
+        <li><a href="{r}ar-zone.html">Sekkei AR Zone</a></li>
       </ul>
     </div>
     <div>
@@ -177,6 +180,7 @@ def page(path, title, desc, body, current=None, theme="white", schema=(), keywor
         <li><a href="{r}blog.html">Journal</a></li>
         <li><a href="{r}about.html">About</a></li>
         <li><a href="{r}careers.html">Careers and partners</a></li>
+        <li><a href="{r}aluminium-scrap.html">Aluminium recycling</a></li>
         <li><a href="{r}contact.html">Contact</a></li>
       </ul>
     </div>
@@ -198,13 +202,15 @@ def page(path, title, desc, body, current=None, theme="white", schema=(), keywor
   </div>
   <div class="foot__brand" aria-hidden="true">{logo("foot__logo")}<p class="foot__word">Kaashni</p></div>
   <div class="foot__row">
-    <span>© {date.today().year} Kaashni Pvt. Ltd. Sekkei is a trademark of Kaashni Pvt. Ltd.</span>
+    <span>© {date.today().year} Kaashni Hardwaress. Sekkei and Pearl Concept are brands of Kaashni Hardwaress.</span>
     <span><a href="https://www.sekkei.in" rel="noopener">sekkei.in</a></span>
   </div>
 </footer>
 
 <script src="{r}assets/js/cms-config.js"></script>
 <script src="{r}assets/js/site.js" defer></script>
+<script src="{r}assets/js/motion.js" defer></script>
+{'<script type="module" src="' + r + 'assets/js/ar-zone.js"></script>' if "data-arz" in body else ""}
 </body>
 </html>
 """
@@ -320,8 +326,7 @@ def product_track(r="", title="What Sekkei makes", zone="black"):
     cards = []
     for slug, name, text, media in PRODUCTS:
         href = f"{r}laminated-glass.html" if slug == "laminated-glass" else f"{r}sekkei.html#{slug}"
-        pic = ARC_SVG if media is None else f'<img src="{img_src(media, 800, 1000, r=r)}" alt="{E(name)} by Sekkei" loading="lazy" width="800" height="1000">'
-        cards.append(f'<a class="pcard" href="{href}"><span class="pcard__img">{pic}</span><strong>{E(name)}</strong><span>{E(text)}</span></a>')
+        cards.append(f'<a class="pcard" href="{href}"><span class="pcard__img">{scene(slug)}</span><strong>{E(name)}</strong><span>{E(text)}</span></a>')
     return f"""<section class="systems systems--products" data-scrub="systems" data-theme-zone="{zone}" aria-labelledby="systems-title">
     <div class="systems__stage">
       <div class="systems__head">
@@ -339,16 +344,34 @@ GLASS = [("loom-bronze-rail", "Loom Bronze Rail"), ("loom-chain", "Loom Chain"),
 
 
 def glass_teaser(r=""):
-    sw = "".join(f'<img class="fan__sw" style="--k:{i}" src="{r}assets/img/glass/{s}.jpg" alt="{E(n)} laminated glass" loading="lazy" width="320" height="360">' for i, (s, n) in enumerate(GLASS))
+    picks = [GLASS_FAMILIES[0][4][0], GLASS_FAMILIES[1][4][0], GLASS_FAMILIES[2][4][1], GLASS_FAMILIES[3][4][1], GLASS_FAMILIES[0][4][2], GLASS_FAMILIES[1][4][3]]
+    sw = "".join(f'<span class="fan__sw" style="--k:{i}">{fn(n)}</span>' for i, (n, fn) in enumerate(picks))
     return f"""<section class="gteaser" data-scrub="fan" data-theme-zone="black" aria-labelledby="gteaser-title">
     <div class="gteaser__stage">
       <div class="gteaser__text" data-reveal>
         <p class="phead__kicker">New from Sekkei</p>
         <h2 id="gteaser-title" class="gteaser__title">Laminated glass,<br>woven with light.</h2>
-        <p class="gteaser__lede">Fabric, metal mesh and fine filaments, sealed between two sheets of glass. Private without being dark, and safer, because laminated glass holds together if it breaks.</p>
+        <p class="gteaser__lede">Four ranges sealed between two sheets of glass: Loom woven fabric, Filament threads, Motif patterns and Hue colour. Private without being dark, and safer, because laminated glass holds together if it breaks.</p>
         <div class="phead__actions"><a class="btn btn--solid" href="{r}laminated-glass.html">Discover laminated glass</a></div>
       </div>
       <div class="fan" aria-hidden="true">{sw}</div>
+    </div>
+  </section>"""
+
+
+AVA = """<section class="avas" data-theme-zone="black" aria-labelledby="ava-title">
+    <div class="avas__grid">
+      <div class="avas__text" data-reveal>
+        <h2 id="ava-title" class="sec-title">Meet Ava.</h2>
+        <p>Ava is Sekkei's guide on every page of sekkei.in. Ask in plain words, in English or Hindi, typed or spoken. She suggests the system that fits your opening, checks a design before it is made, and looks for the cut that wastes the least glass.</p>
+        <a class="btn btn--solid" href="https://www.sekkei.in" rel="noopener">Ask Ava on sekkei.in</a>
+      </div>
+      <div class="ava" data-ava aria-label="Example conversation with Ava, Sekkei's guide">
+        <div class="ava__head"><span class="ava__dot"></span><strong>Ava</strong><span>Sekkei's guide</span></div>
+        <p class="ava__msg ava__msg--me">Bi-parting door for a 3200 mm opening, fluted glass.</p>
+        <p class="ava__msg">A 2 slide + 2 fixed system: four 800 mm panels, with the middle two opening to give you 1600 mm clear.</p>
+        <p class="ava__msg ava__msg--tip"><strong>Optimised</strong>Each panel fits inside one 8 × 4 ft sheet with the flutes running vertical, so there are no glass joints and the least waste.</p>
+      </div>
     </div>
   </section>"""
 
@@ -496,7 +519,9 @@ parts = {
   </section>""",
     "{{PRODUCTS}}": product_track(),
     "{{GLASS_TEASER}}": glass_teaser(),
-    "{{AR_AI}}": ar_ai(),
+    "{{AR_AI}}": core_section() + ar_zone(compact=True),
+    "{{WALK_BG}}": walk_background(),
+    "{{LOOP}}": loop_section(),
     "{{MAP}}": presence_map(),
     "{{HOME_CLIENTS}}": clients_marquee(),
     "{{HOME_FEATURE}}": f"""<section class="feature" data-theme-zone="black">
@@ -536,48 +561,25 @@ page("index.html", "Sliding Doors & Glass Partitions Bangalore | Kaashni, Sekkei
 chap_items = [p for p in PRODUCTS if p[0] != "laminated-glass"]
 imgs, txt = [], []
 for i, (slug, name, text, media) in enumerate(chap_items):
-    pic = (f'<div class="chap__svg" data-i="{i}"{" class=on" if i == 0 else ""}>{ARC_SVG}</div>' if media is None else
-           f'<img src="{wix(media, 1400, 1100)}" alt="{E(name)} by Sekkei" data-i="{i}"{" class=on" if i == 0 else ""} loading="lazy" width="1400" height="1100">')
-    imgs.append(pic)
+    imgs.append(scene(slug).replace('data-scene ', f'data-scene data-i="{i}" ', 1))
     txt.append(f'<article class="chap" id="{slug}" data-i="{i}"><h3>{E(name)}</h3><p>{E(text)}</p></article>')
-imgs = [s.replace('" class=on>', '" class="on">') for s in imgs]
 sk = page_head("Glass and aluminium systems, installed across India",
     "Sekkei",
     "Telescopic sliding walls, synchro and slide-and-fold doors, arc and profile doors, office cabins, shower cubicles, sliding wardrobes and laminated glass. Designed with you, made in our hub workshop and installed by our own team.",
-    '<a class="btn btn--solid" href="https://www.sekkei.in" rel="noopener">Design yours on sekkei.in</a><a class="btn" href="https://www.sekkei.in/ar-zone" rel="noopener">Open the AR Zone</a><a class="btn" href="contact.html">Ask for a quote</a>',
+    '<a class="btn btn--solid" href="https://www.sekkei.in" rel="noopener">Design yours on sekkei.in</a><a class="btn" href="ar-zone.html">Open the AR Zone</a><a class="btn" href="contact.html">Ask for a quote</a>',
     extra=f'<img class="phead__brand" src="{wix(SEKKEI_LOGO, 300)}" alt="Sekkei by Kaashni" width="120" height="120">')
-sk += zoom_image("dc8280_772dd81b982741fe91ee8100f5c32b1c~mv2.jpg", "A Sekkei sliding door system")
 sk += f"""<section class="chapters" data-chapters data-theme-zone="white">
     <h2 class="sec-title">The systems</h2>
+    <p class="chapters__note">Every room here is drawn in code. Scroll to walk from one to the next.</p>
     <div class="chapters__grid">
       <div class="chapters__media"><div class="chapters__stick">{''.join(imgs)}</div></div>
       <div class="chapters__text">{''.join(txt)}</div>
     </div>
   </section>"""
 sk += glass_teaser()
-sk += ar_ai()
-sk += strip("Wardrobe shutter series", [
-    ("Gemini", "Mirror", "dc8280_f6b06be1d1ca48928eac4b2eec111e41~mv2.jpg"),
-    ("Virgo", "Back-painted glass", "dc8280_61e236c9e5494ce7a8264c16b11ae138~mv2.jpg"),
-    ("Cancer", "Laminate", "dc8280_3f1c45074bcf462d8b083774e7306305~mv2.jpg"),
-    ("Taurus", "Wallpaper sandwich", "dc8280_236a7cb71bea480cad5487e38b55010e~mv2.jpg"),
-    ("Pisces", "Multicolour", "dc8280_95c3b332799544349587c0ef524be9bc~mv2.jpg"),
-    ("Leo", "Fabric sandwich", "dc8280_4a383f162fdc447286e6afad0bcaac6f~mv2.jpg"),
-    ("Capricorn", "Digital print", "dc8280_1eaa7d7f280c43c9b554c3367fcb4b12~mv2.jpg"),
-    ("Libra", "Membrane", "dc8280_14ffad60f332480eb2c718dbd67bff90~mv2.webp"),
-], zone="mist")
-sk += """
-  <section class="parts" data-theme-zone="white" data-reveal>
-    <h2 class="sec-title">The parts that make it work</h2>
-    <div class="parts__grid">
-      <figure><img src="%s" alt="Sekkei H and C profile handles" loading="lazy"><figcaption><strong>H and C handles</strong>Profile handles that run the full height of the shutter.</figcaption></figure>
-      <figure><img src="%s" alt="Sekkei C track for sliding doors" loading="lazy"><figcaption><strong>H and C tracks</strong>Including a 30 mm C track for heavier doors.</figcaption></figure>
-      <figure><img src="%s" alt="Anti-dust anti-tilt wheel kit" loading="lazy"><figcaption><strong>Wheel kit</strong>Anti-dust and anti-tilt, so doors stay smooth and straight.</figcaption></figure>
-      <figure><img src="%s" alt="Aluminium profile finishes" loading="lazy"><figcaption><strong>Any RAL colour</strong>Profiles in anodised finishes or custom RAL shades.</figcaption></figure>
-    </div>
-  </section>
-""" % (wix("dc8280_b690ef54b4d544cd910e0251ff034526~mv2.png", 700, 700, "fit"), wix("dc8280_457bd82520ed429b86e512390b1ac3ab~mv2.jpg", 700, 700),
-       wix("dc8280_037017fe2c784add86ab7aaf0dd3f843~mv2.png", 700, 700, "fit"), wix("dc8280_8cf78661b83549878ec1fd1eea233b62~mv2.jpg", 700, 700))
+sk += core_section()
+sk += AVA
+sk += ar_zone(compact=True)
 sk += steps("How a Sekkei project runs", [
     ("Design", "We measure, then plan the system, glass and finish with you. Ava checks the design before anything is made."),
     ("Manufacturing", "Profiles and glass are cut to your site measurements in the hub workshop that serves your city."),
@@ -594,8 +596,14 @@ page("sekkei.html", "Sekkei: Telescopic Doors, Office Cabins & Wardrobes | India
 
 # ================================================================ LAMINATED GLASS (flagship)
 lg_swatches = "".join(
-    f'<figure class="swatch" data-reveal><div class="swatch__glass"><img src="assets/img/glass/{s}.jpg" alt="{E(n)} fabric laminated glass by Sekkei" loading="lazy" width="320" height="360"></div><figcaption>{E(n)}<span>5 mm and 9 mm</span></figcaption></figure>'
-    for s, n in GLASS)
+    f'<div class="gfam" id="{slug}" data-reveal><h3 class="gfam__name">{E(name)}</h3><div class="swatches__grid">'
+    + "".join(f'<figure class="swatch"><div class="swatch__glass">{fn(n)}</div><figcaption>{E(n)}<span>{E(thk or "Sizes on request")}</span></figcaption></figure>' for n, fn in items)
+    + '</div></div>'
+    for slug, name, desc, thk, items in GLASS_FAMILIES)
+lg_ranges = "".join(
+    f'<a class="grange" href="#{slug}" data-reveal><span class="grange__sw">{items[0][1](items[0][0])}</span><h3>{E(name)}</h3><p>{E(desc)}</p><span class="grange__t">{E(thk or "Sizes on request")}</span></a>'
+    for slug, name, desc, thk, items in GLASS_FAMILIES)
+stack_panes = [GLASS_FAMILIES[3][4][1], GLASS_FAMILIES[2][4][0], GLASS_FAMILIES[1][4][0], GLASS_FAMILIES[0][4][2], GLASS_FAMILIES[1][4][2], GLASS_FAMILIES[0][4][0]]
 lg_projects = [p for p in PROJECTS if p["slug"] in ("pranava-one-hyderabad", "applyglobe-hyderabad", "padmavathi-jewellers-hyderabad")]
 lg = f"""
   <section class="lghero" data-scrub="lghero" data-theme-zone="black">
@@ -603,15 +611,15 @@ lg = f"""
       <div class="lghero__text">
         <p class="phead__kicker">Sekkei laminated glass</p>
         <h1 class="lghero__title">Glass,<br>woven with light.</h1>
-        <p class="lghero__lede">Fabric, metal mesh and fine filaments, sealed between two sheets of glass. It lets the light in, keeps the view private, and holds together if it breaks.</p>
+        <p class="lghero__lede">Woven fabric, fine filaments, patterns and colour, sealed between two sheets of glass. It lets the light in, keeps the view private, and holds together if it breaks.</p>
       </div>
-      <div class="stack" aria-hidden="true">{''.join(f'<img class="stack__pane" style="--k:{i}" src="assets/img/glass/{s}.jpg" alt="" width="320" height="360">' for i, (s, n) in enumerate(GLASS))}</div>
+      <div class="stack" aria-hidden="true">{''.join(f'<span class="stack__pane" style="--k:{i}">{fn(n)}</span>' for i, (n, fn) in enumerate(stack_panes))}</div>
     </div>
   </section>
 
   <section class="lgfacts" data-theme-zone="black" data-reveal>
     <dl class="specs__grid">
-      <div><dt>Ranges</dt><dd>Loom, Filament and Filament Reeded</dd></div>
+      <div><dt>Ranges</dt><dd>Loom, Filament, Motif and Hue</dd></div>
       <div><dt>Thickness</dt><dd>Loom in 5 mm and 9 mm, Filament in 9 mm</dd></div>
       <div><dt>Patterns</dt><dd>Hundreds in the Sekkei catalogue</dd></div>
       <div><dt>Made to</dt><dd>Your measured size, checked against the sheet</dd></div>
@@ -629,17 +637,14 @@ lg = f"""
   </section>
 
   <section class="lgranges" data-theme-zone="mist">
-    <h2 class="sec-title" data-reveal>Three ranges</h2>
-    <div class="cards3__grid">
-      <div data-reveal><h3>Loom</h3><p>Woven fabric and mesh, from soft blush and champagne to bronze, carbon and chain. In 5 mm and 9 mm.</p></div>
-      <div data-reveal><h3>Filament</h3><p>Fine metal filaments in copper, gold and silver: Atelier, Aurora, Filigree, Ironlace, Orbit and more. In 9 mm.</p></div>
-      <div data-reveal><h3>Filament Reeded</h3><p>The same filaments behind reeded glass, for a softer, linear look. In 9 mm.</p></div>
-    </div>
+    <h2 class="sec-title" data-reveal>Four ranges</h2>
+    <div class="granges">{lg_ranges}</div>
   </section>
 
   <section class="swatches" data-theme-zone="white">
-    <div class="sec-row" data-reveal><h2 class="sec-title">A few from the Loom range</h2><a class="more" href="https://www.sekkei.in" rel="noopener">See every pattern on sekkei.in</a></div>
-    <div class="swatches__grid">{lg_swatches}</div>
+    <div class="sec-row" data-reveal><h2 class="sec-title">Patterns from each range</h2><a class="more" href="https://www.sekkei.in" rel="noopener">See every pattern on sekkei.in</a></div>
+    <p class="swatches__note" data-reveal>Drawn to show the character of each range. See the real glass at Pearl Concept or on sekkei.in before you choose.</p>
+    {lg_swatches}
   </section>
 
   <section class="lguse" data-theme-zone="white">
@@ -648,7 +653,7 @@ lg = f"""
       <li><a href="sekkei.html#office-cabins">Office cabins and partitions</a></li>
       <li><a href="sekkei.html#synchro">Synchro and sliding doors</a></li>
       <li><a href="sekkei.html#sliding-wardrobes">Wardrobe shutters</a></li>
-      <li><a href="sekkei.html#arc-doors">Puja room and arc doors</a></li>
+      <li><a href="sekkei.html#arc-doors">Arc doors</a></li>
       <li><a href="sekkei.html#profile-doors">Kitchen and profile shutters</a></li>
     </ul>
   </section>
@@ -657,24 +662,22 @@ lg += work_section(lg_projects, "Laminated glass in our projects", zone="mist")
 lg += '''
   <section class="faq" data-theme-zone="white">
     <h2 class="sec-title" data-reveal>Questions</h2>
-    <div class="faq__list"><details class="faq__item" data-reveal><summary>What is fabric laminated glass?</summary><p>A fabric, mesh or filament layer sealed between two sheets of glass with a clear interlayer. The pattern stays protected inside the glass, and the glass holds together if it breaks.</p></details><details class="faq__item" data-reveal><summary>What thicknesses does Sekkei offer?</summary><p>Loom laminated glass comes in 5 mm and 9 mm. Filament and Filament Reeded come in 9 mm. Every piece is cut to your measured size.</p></details><details class="faq__item" data-reveal><summary>Where can I see it in Bangalore?</summary><p>At Pearl Concept, 31 Sankeshwar Nanda, Vanivilas Road, Basavanagudi, Monday to Saturday, 10 am to 7 pm. You can also browse every pattern on sekkei.in.</p></details><details class="faq__item" data-reveal><summary>Do you install it outside Bangalore?</summary><p>Yes. Sekkei designs, makes and installs across India, with a showroom in Hyderabad and partner workshops in more cities.</p></details></div>
+    <div class="faq__list"><details class="faq__item" data-reveal><summary>What is fabric laminated glass?</summary><p>A fabric, mesh or filament layer sealed between two sheets of glass with a clear interlayer. The pattern stays protected inside the glass, and the glass holds together if it breaks.</p></details><details class="faq__item" data-reveal><summary>What thicknesses does Sekkei offer?</summary><p>There are four ranges: Loom, Filament, Motif and Hue. Loom comes in 5 mm and 9 mm and Filament in 9 mm; ask us about sizes for Motif and Hue. Every piece is cut to your measured size.</p></details><details class="faq__item" data-reveal><summary>Where can I see it in Bangalore?</summary><p>At Pearl Concept, 31 Sankeshwar Nanda, Vanivilas Road, Basavanagudi, Monday to Saturday, 10 am to 7 pm. You can also browse every pattern on sekkei.in.</p></details><details class="faq__item" data-reveal><summary>Do you install it outside Bangalore?</summary><p>Yes. Sekkei designs, makes and installs across India, with a showroom in Hyderabad and partner workshops in more cities.</p></details></div>
   </section>
 '''
 lg += cta("Choose your glass", "See samples in person at Pearl Concept, or browse every pattern and price your project on sekkei.in.",
     '<a class="btn btn--solid" href="https://www.sekkei.in" rel="noopener">Browse on sekkei.in</a><a class="btn" href="pearl-concept.html">See samples at Pearl Concept</a>')
-LG_FAQ = {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": 'What is fabric laminated glass?', "acceptedAnswer": {"@type": "Answer", "text": 'A fabric, mesh or filament layer sealed between two sheets of glass with a clear interlayer. The pattern stays protected inside the glass, and the glass holds together if it breaks.'}},{"@type": "Question", "name": 'What thicknesses does Sekkei offer?', "acceptedAnswer": {"@type": "Answer", "text": 'Loom laminated glass comes in 5 mm and 9 mm. Filament and Filament Reeded come in 9 mm. Every piece is cut to your measured size.'}},{"@type": "Question", "name": 'Where can I see it in Bangalore?', "acceptedAnswer": {"@type": "Answer", "text": 'At Pearl Concept, 31 Sankeshwar Nanda, Vanivilas Road, Basavanagudi, Monday to Saturday, 10 am to 7 pm. You can also browse every pattern on sekkei.in.'}},{"@type": "Question", "name": 'Do you install it outside Bangalore?', "acceptedAnswer": {"@type": "Answer", "text": 'Yes. Sekkei designs, makes and installs across India, with a showroom in Hyderabad and partner workshops in more cities.'}}]}
+LG_FAQ = {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": 'What is fabric laminated glass?', "acceptedAnswer": {"@type": "Answer", "text": 'A fabric, mesh or filament layer sealed between two sheets of glass with a clear interlayer. The pattern stays protected inside the glass, and the glass holds together if it breaks.'}},{"@type": "Question", "name": 'What thicknesses does Sekkei offer?', "acceptedAnswer": {"@type": "Answer", "text": 'There are four ranges: Loom, Filament, Motif and Hue. Loom comes in 5 mm and 9 mm and Filament in 9 mm; ask us about sizes for Motif and Hue. Every piece is cut to your measured size.'}},{"@type": "Question", "name": 'Where can I see it in Bangalore?', "acceptedAnswer": {"@type": "Answer", "text": 'At Pearl Concept, 31 Sankeshwar Nanda, Vanivilas Road, Basavanagudi, Monday to Saturday, 10 am to 7 pm. You can also browse every pattern on sekkei.in.'}},{"@type": "Question", "name": 'Do you install it outside Bangalore?', "acceptedAnswer": {"@type": "Answer", "text": 'Yes. Sekkei designs, makes and installs across India, with a showroom in Hyderabad and partner workshops in more cities.'}}]}
 LG_PRODUCT = {"@type": "Product", "name": "Sekkei laminated glass", "brand": {"@id": SITE + "sekkei.html#brand"},
-              "description": "Fabric, mesh and filament laminated glass in the Loom, Filament and Filament Reeded ranges, 5 mm and 9 mm, cut to size and installed by Sekkei.",
-              "image": [SITE + f"assets/img/glass/{s}.jpg" for s, n in GLASS], "category": "Laminated glass"}
+              "description": "Laminated glass in four ranges, Loom woven fabric, Filament threads, Motif patterns and Hue colour, cut to size and installed by Sekkei.",
+              "image": OG_IMAGE, "category": "Laminated glass"}
 page("laminated-glass.html", "Fabric Laminated Glass Bangalore | Sekkei Laminated Glass",
-     "Fabric, mesh and filament laminated glass in 5 mm and 9 mm for partitions, doors and wardrobes. See samples at Pearl Concept, Bangalore, or on sekkei.in.",
+     "Sekkei laminated glass in four ranges, Loom, Filament, Motif and Hue, for partitions, doors and wardrobes. See samples at Pearl Concept, Bangalore.",
      lg, current="laminated-glass.html", theme="black", schema=[LG_PRODUCT, LG_FAQ, crumbs(("Laminated glass", "laminated-glass.html"))], priority=0.9,
-     keywords="fabric laminated glass, designer fabric laminated glass, laminated glass Bangalore, fabric glass partition, decorative laminated glass, mesh laminated glass, laminated toughened sandwich glass, reeded glass, filament glass")
+     keywords="fabric laminated glass, designer fabric laminated glass, tinted laminated glass, patterned laminated glass, coloured glass partition, laminated glass Bangalore, fabric glass partition, decorative laminated glass, mesh laminated glass, laminated toughened sandwich glass, reeded glass, filament glass")
 
 # ================================================================ PEARL CONCEPT
-pearl = page_head("Hardware experience centre in Shankarpuram, Basavanagudi", "Pearl Concept",
-    "Door handles, furniture hardware, wardrobe fittings and Sekkei systems, fitted and working, so you can try them before you choose.",
-    f'<a class="btn btn--solid" href="{MAPS_PEARL}" rel="noopener">Get directions</a><a class="btn" href="tel:+919148441885">Call +91 91484 41885</a>')
+pearl = walk_section()
 pearl += f"""
   <section class="venture venture--pearl venture--page" data-scrub="pearl" data-theme-zone="mist">
     <div class="venture__body">
@@ -691,7 +694,7 @@ pearl += f"""
     <div class="cards3__grid">
       <div><h3>Door handles</h3><p>Lever, pull, knob and mortise handles in every finish, mounted on real doors.</p></div>
       <div><h3>Furniture and wardrobe hardware</h3><p>Hinges, drawer systems, runners, lift-ups and wardrobe organisers.</p></div>
-      <div><h3>Sekkei systems and glass</h3><p>Working sliding doors and samples of Sekkei laminated glass, at full size.</p></div>
+      <div><h3>Sekkei glass and profiles</h3><p>Samples of Sekkei laminated glass and aluminium profiles, to choose alongside your hardware.</p></div>
     </div>
   </section>
 
@@ -942,18 +945,50 @@ page("contact.html", "Contact Kaashni & Sekkei — Bengaluru and Hyderabad",
 # ================================================================ retired pages and old Wix addresses
 redirect("hexa.html", "sekkei.html", "Sekkei")
 redirect("office-partitions.html", "sekkei.html#office-cabins", "Sekkei office cabins")
-for old, new, t in [("pearlconcept", "pearl-concept.html", "Pearl Concept"), ("sekkei", "sekkei.html", "Sekkei"),
-                    ("officepartitions", "sekkei.html#office-cabins", "Sekkei office cabins"), ("hexa", "sekkei.html", "Sekkei"),
-                    ("contact-10", "contact.html", "Contact"),
-                    ("post/announcing-hexa-interior-solutions-expanding-horizons-in-hyderabad-telangana", "blog/hexa-opens-in-hyderabad.html", "Journal"),
-                    ("post/exploring-the-future-unknown-sustainable-office-design-trends-shaping-the-professional-workspace", "blog/sustainable-office-design-trends.html", "Journal"),
-                    ("post/corporate-aluminium-partitions-bridging-the-gap-between-tradition-and-innovation", "blog/corporate-aluminium-partitions.html", "Journal"),
-                    ("portfolio-collections/my-portfolio/a-harmonious-blend-of-art-architecture-at-pranava-one-hyderabad", "portfolio/pranava-one-hyderabad.html", "Project"),
-                    ("portfolio-collections/my-portfolio/padmavathi-jewelers-project-in-hyderabad", "portfolio/padmavathi-jewellers-hyderabad.html", "Project"),
-                    ("portfolio-collections/my-portfolio/one-travel-park-jubilee-hills", "portfolio/one-travel-park-jubilee-hills.html", "Project"),
-                    ("portfolio-collections/my-portfolio/samrat-fincap-private-limited-cadence-architects", "portfolio/samrat-fincap-bengaluru.html", "Project"),
-                    ("portfolio-collections/my-portfolio/quest-learning-academy-good-earth", "portfolio/quest-learning-academy.html", "Project")]:
-    redirect(f"{old}/index.html", new, t)
+
+# ================================================================ AR ZONE
+arz = ar_zone(h1=True, zone="white", heading="Sekkei AR Zone")
+arz += steps("How to use it", [
+    ("Choose a system", "Pick a sliding wall, synchro doors, slide and fold, a single sliding door, shutters, an office cabin or a wardrobe."),
+    ("Turn it and shuffle", "Drag to turn, pinch or scroll to zoom, and shuffle sizes, glass and profile finishes."),
+    ("Stand it in your room", "On your phone, tap See it in your room to see the model over your camera picture."),
+    ("Make it real", "Design yours to your sizes on sekkei.in, or send us your opening and we'll quote."),
+], zone="mist")
+arz += cta("Like what you see?", "Design it to your sizes on sekkei.in, or see the glass and profiles at Pearl Concept.",
+    '<a class="btn btn--solid" href="https://www.sekkei.in" rel="noopener">Design on sekkei.in</a><a class="btn" href="contact.html">Ask for a quote</a>')
+page("ar-zone.html", "Sekkei AR Zone: Sliding Doors & Wardrobes in 3D",
+     "Turn and zoom 3D Sekkei telescopic sliding walls, synchro doors, shutters, office cabins and wardrobes, then see one in your room through your camera.",
+     arz, theme="white", schema=[crumbs(("AR Zone", "ar-zone.html"))], priority=0.7,
+     keywords="sliding door 3D, AR sliding door, see door in your room, telescopic sliding door 3D, wardrobe 3D design, office cabin 3D, Sekkei AR Zone")
+
+# ================================================================ ALUMINIUM SCRAP AND RECYCLING
+sc = page_head("Aluminium recycling", "Aluminium scrap,<br>back in the loop.",
+    "Every Sekkei system is made of aluminium, and aluminium can be recycled again and again. We send our offcuts and the old frames we remove back to become new aluminium.")
+sc += loop_section(page_link=False, heading="Nothing goes to waste.")
+sc += f"""
+  <section class="careers" id="scrap" data-theme-zone="white">
+    <div class="careers__grid">
+      <div>
+        <h2 class="sec-title" data-reveal>Have aluminium scrap?</h2>
+        <p class="hpart__lede" data-reveal>Old aluminium windows, partition frames, profiles or offcuts from a renovation. Tell us what you have, roughly how much and where it is, and we'll tell you how we can take it.</p>
+        <ul class="roles">
+          <li data-reveal><h3>Replacing old windows or partitions?</h3><p>When Sekkei replaces old aluminium on your site, we take the old frames away for recycling.</p></li>
+          <li data-reveal><h3>Glass and hardware</h3><p>Glass, rubber and hardware are taken off first, so the aluminium can be recycled cleanly.</p></li>
+        </ul>
+      </div>
+      <div class="form-card" data-reveal>
+        <h3>Tell us about it</h3>
+        {form("Enquiry", [("name", "Name", "text", True), ("phone", "Phone", "tel", True), ("email", "Email", "email"), ("city", "City and area", "text", True),
+                          ("role", "What do you have?", "select:Old windows or doors|Partition frames|Profiles or offcuts|Mixed aluminium|Not sure"),
+                          ("message", "Roughly how much, and anything else", "textarea")], "Send")}
+      </div>
+    </div>
+  </section>
+"""
+page("aluminium-scrap.html", "Aluminium Scrap & Recycling, Bengaluru | Kaashni Hardwaress",
+     "Kaashni Hardwaress recycles aluminium: offcuts from the Sekkei workshop and old frames from site go back to become new aluminium. Have aluminium scrap? Tell us.",
+     sc, schema=[crumbs(("Aluminium recycling", "aluminium-scrap.html"))], priority=0.6,
+     keywords="aluminium scrap Bangalore, aluminium recycling Bengaluru, old aluminium windows scrap, aluminium offcuts, sustainable aluminium, recycled aluminium profiles")
 
 # ================================================================ sitemap, robots, Search Console file
 urls = "\n".join(

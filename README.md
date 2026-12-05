@@ -77,3 +77,16 @@ assets/js/site.js     scroll animations, menu, filters, photo viewer, contact fo
 ## Hosting
 
 kaashni.co.in is hosted on Wix Headless. GitHub Pages also serves a copy at the github.io address.
+
+## Coded motion (December 2026)
+
+No product photos: every product picture is drawn in code.
+
+| File | What it holds |
+|---|---|
+| `parts.py` | Product rooms (CSS 3D), generated glass swatches for Loom, Filament, Motif and Hue, Sekkei Core figures, the AR Zone markup, the Pearl Concept store walk and the recycling loop |
+| `assets/css/motion.css` | Styles and animations for all of the above |
+| `assets/js/motion.js` | Fits and plays the rooms, moves their camera with scroll, projects the Pearl Concept store sketch, fills the recycling loop |
+| `assets/js/ar-zone.js` | The AR Zone: Sekkei systems built in three.js (loaded from jsDelivr), shuffle, pause, camera view |
+
+New pages: `ar-zone.html`, `aluminium-scrap.html`. The company name is Kaashni Hardwaress throughout.
