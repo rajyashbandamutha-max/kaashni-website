@@ -12,6 +12,16 @@
   const pinned = el => { const r = el.getBoundingClientRect(); return clamp(-r.top / (r.height - innerHeight)); };
   const passing = el => { const r = el.getBoundingClientRect(); return clamp((innerHeight - r.top) / (innerHeight + r.height)); };
 
+  /* ---------- opening animation: remember it played, then remove it ---------- */
+  const splash = $('.splash');
+  if (document.documentElement.classList.contains('intro') && splash) {
+    try { sessionStorage.setItem('kIntro', '1'); } catch (e) {}
+    const done = () => { document.documentElement.classList.remove('intro'); splash.remove(); };
+    splash.addEventListener('animationend', e => { if (e.animationName === 'splash-out') done(); });
+    splash.addEventListener('click', done);
+    setTimeout(done, 4000); // safety net
+  }
+
   /* ---------- mobile menu ---------- */
   const toggle = $('.nav__toggle'), menu = $('#menu');
   toggle?.addEventListener('click', () => {
@@ -151,8 +161,9 @@
     if (hero) { // telescopic door opens, headline settles behind it
       const hp = pinned(hero), open = ease(seg(hp, 0.04, 0.72));
       panels.forEach((el, i) => {
-        if (i === 3) return;
-        el.style.setProperty('--x', `${((75 - (3 - i) * 2.2) - i * 25) * open * vw}px`);
+        if (i === 3 && innerWidth >= 720) return; // the fixed panel stays, except on phones
+        const target = innerWidth < 720 ? 104 + (3 - i) * 2 : 75 - (3 - i) * 2.2;
+        el.style.setProperty('--x', `${(target - i * 25) * open * vw}px`);
       });
       heroStage.style.setProperty('--hs', (1.08 - 0.08 * ease(seg(hp, 0.1, 0.8))).toFixed(4));
       heroStage.style.setProperty('--lede', ease(seg(hp, 0.6, 0.85)).toFixed(3));
@@ -193,7 +204,10 @@
       const r = article.getBoundingClientRect();
       readbar.style.setProperty('--read', clamp(-r.top / (r.height - innerHeight)).toFixed(4));
     }
-    if (foot) foot.style.setProperty('--fo', ease(seg(passing(foot), 0.35, 0.95)).toFixed(3));
+    if (foot) { // 1 once the bottom of the page is reached
+      const r = foot.getBoundingClientRect();
+      foot.style.setProperty('--fo', ease(seg(clamp((innerHeight - r.top) / r.height), 0.25, 0.92)).toFixed(3));
+    }
     resetTheme();
   }
   const request = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
