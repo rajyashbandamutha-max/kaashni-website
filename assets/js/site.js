@@ -131,7 +131,7 @@
   const statement = $('[data-scrub="statement"]');
   const words = statement ? $$('.w', statement) : [];
   const pearl = $('[data-scrub="pearl"]');
-  const bars = pearl ? $$('.bar', pearl) : [];
+  const bars = pearl ? $$('.handle', pearl) : [];
   const ventures = $$('.venture:not(.venture--page)');
   const systems = $('[data-scrub="systems"]');
   const track = systems && $('.systems__track', systems);
@@ -166,8 +166,8 @@
     if (pearl) {
       const pp = passing(pearl);
       bars.forEach((b, i) => {
-        b.style.setProperty('--rise', ease(seg(pp, 0.15 + i * 0.025, 0.42 + i * 0.025)).toFixed(3));
-        b.style.setProperty('--sheen', seg(pp, 0.4 + i * 0.015, 0.75 + i * 0.015).toFixed(3));
+        b.style.setProperty('--rise', ease(seg(pp, 0.12 + i * 0.03, 0.36 + i * 0.03)).toFixed(3));
+        b.style.setProperty('--sheen', seg(pp, 0.38 + i * 0.02, 0.7 + i * 0.02).toFixed(3));
       });
     }
     if (systems) {
