@@ -143,7 +143,12 @@ h1, h2, h3, h4, p { margin: 0; }
   z-index: calc(10 - var(--i));
 }
 .door__panel--fixed { z-index: 1; }
-.door__pull { position: absolute; left: 14%; top: 42%; width: 5px; height: 16%; background: linear-gradient(90deg,#8e8e93,#e5e5ea,#8e8e93); border-radius: 3px; }
+.door__pull { position: absolute; left: 12%; top: 30%; width: 9px; height: 40%; border-radius: 5px;
+  background: linear-gradient(90deg, #7c7c80, #f2f2f4 40%, #b4b4b8 60%, #6e6e72);
+  box-shadow: 6px 8px 14px rgba(0,0,0,.28); }
+.door__pull::before, .door__pull::after { content: ""; position: absolute; left: 50%; width: 15px; height: 15px; margin-left: -7.5px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fafafa, #9a9a9e 70%); box-shadow: 3px 4px 8px rgba(0,0,0,.25); z-index: -1; }
+.door__pull::before { top: 10%; } .door__pull::after { bottom: 10%; }
 .hero__hint, .hero__caption {
   position: absolute; left: var(--pad); bottom: 28px; z-index: 20;
   font-weight: 500; color: var(--ink);
@@ -205,29 +210,27 @@ h1, h2, h3, h4, p { margin: 0; }
 .btn--solid { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .btn--solid:hover { background: var(--accent); filter: brightness(1.06); }
 
-/* finishes: extrusions standing up, rising with scroll */
-.finishes { margin: 0; }
-.finishes__bars { height: min(62vh, 560px); display: grid; grid-template-columns: repeat(8, 1fr); gap: clamp(6px, 1vw, 14px); align-items: end; }
-.bar {
-  position: relative; display: block; height: 100%;
-  transform-origin: bottom;
-  transform: scaleY(calc(var(--h) * var(--rise, 0)));
-  border-radius: 6px 6px 0 0;
-  box-shadow: 0 30px 40px -30px rgba(0,0,0,.35);
+/* handles: drawn door handles on door panels, rising into view */
+.handles { margin: 0; }
+.handles__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(10px, 1.4vw, 18px); }
+.handle { opacity: var(--rise, 1); transform: translateY(calc((1 - var(--rise, 1)) * 50px)); }
+.handle__door {
+  position: relative; aspect-ratio: 3 / 4.4; border-radius: 18px; overflow: hidden;
   background:
-    linear-gradient(100deg, transparent calc(var(--sheen, 0) * 140% - 40%), rgba(255,255,255,.55) calc(var(--sheen, 0) * 140% - 25%), transparent calc(var(--sheen, 0) * 140% - 10%)),
-    linear-gradient(90deg, var(--c1), var(--c2) 45%, var(--c1));
+    repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 1px, transparent 1px 7px, rgba(255,255,255,.04) 7px 9px, transparent 9px 15px),
+    linear-gradient(100deg, var(--door2), var(--door) 45%, var(--door2));
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.06), 0 24px 40px -28px rgba(0,0,0,.45);
 }
-.bar--wood {
-  background:
-    repeating-linear-gradient(178deg, rgba(0,0,0,.08) 0 2px, transparent 2px 9px),
-    linear-gradient(90deg, var(--c1), var(--c2) 50%, var(--c1));
+.handle__door::after { /* light sweep driven by scroll */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent calc(var(--sheen, 0) * 160% - 50%), rgba(255,255,255,.22) calc(var(--sheen, 0) * 160% - 32%), transparent calc(var(--sheen, 0) * 160% - 14%));
 }
-.finishes figcaption { margin-top: 14px; font-size: .92rem; color: var(--muted); }
-.finishes__bars:hover .bar::after, .bar:focus::after {
-  content: attr(data-name); position: absolute; left: 50%; top: -1.8em; transform: translateX(-50%) scaleY(1);
-  white-space: nowrap; font-size: .8rem; font-weight: 600;
-}
+.handle__door svg { position: absolute; inset: 6% 0; width: 100%; height: 88%; transition: transform .6s var(--ease); }
+.handle:hover .handle__door svg { transform: scale(1.04); }
+.handle p { margin-top: 10px; display: grid; font-size: .92rem; color: var(--muted); line-height: 1.35; }
+.handle strong { color: var(--fg); font-weight: 600; }
+.handles figcaption { margin-top: 16px; font-size: .92rem; color: var(--muted); }
+@media (max-width: 860px) { .handles__grid { grid-template-columns: repeat(2, 1fr); } }
 
 /* ---------- systems: horizontal pinned track ---------- */
 .systems { height: 420vh; }
@@ -519,7 +522,7 @@ h1, h2, h3, h4, p { margin: 0; }
   .hero__title { transform: none; }
   .hero__lede, .hero__caption { opacity: 1; transform: none; }
   .statement__text .w { opacity: 1; }
-  .bar { transform: scaleY(var(--h)); }
+  .handle { opacity: 1; transform: none; }
   .systems__stage { position: relative; height: auto; }
   .systems__track { transform: none; overflow-x: auto; padding-bottom: 16px; }
   .sys svg path { stroke-dashoffset: 0; }
