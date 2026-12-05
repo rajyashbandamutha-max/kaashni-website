@@ -38,7 +38,6 @@ NAV = [
     ("pearl-concept.html", "Pearl Concept"),
     ("sekkei.html", "Sekkei"),
     ("office-partitions.html", "Partitions"),
-    ("hexa.html", "Hexa"),
     ("portfolio.html", "Work"),
     ("blog.html", "Journal"),
     ("about.html", "About"),
@@ -91,8 +90,8 @@ def page(path, title, desc, body, theme="white", current=None):
       <ul>
         <li><a href="{r}pearl-concept.html">Pearl Concept</a></li>
         <li><a href="{r}sekkei.html">Sekkei</a></li>
-        <li><a href="{r}office-partitions.html">Partiglass partitions</a></li>
-        <li><a href="{r}hexa.html">Hexa, Hyderabad</a></li>
+        <li><a href="{r}office-partitions.html">Office partitions</a></li>
+        <li><a href="{r}hexa.html">Hyderabad</a></li>
       </ul>
     </div>
     <div>
@@ -224,13 +223,69 @@ def work_section(projects, title, r="", zone="white"):
 # ---------------------------------------------------------------- home
 HANDLES = open(os.path.join(ROOT, "src/handles.html")).read().rstrip()
 home = open(os.path.join(ROOT, "src/home.html")).read().replace("{{HANDLES}}", HANDLES)
-home = home.replace("{{HOME_WORK}}", work_section(PROJECTS[:3], "Recent work"))
+CLIENTS = [
+    ("HomeLane", "dc8280_4f944318ae5d4e38ac26644a6d8a3ee9~mv2.png"),
+    ("Bonito Designs", "dc8280_b58eee88282e4064a07c5660e0573e14~mv2.jpg"),
+    ("Würfel", "dc8280_efa7c7b06a7d4231bc4e482d15a5ac3b~mv2.png"),
+    ("Bengaluru International Airport", "dc8280_7465f13baa474b26b89cdde4b5f86d48~mv2.png"),
+    ("Vijay Gems & Jewellery", "dc8280_e82ffcf2f37e421686a8af2246db18d2~mv2.png"),
+    ("Good Earth", "dc8280_6fb5077338cb49b29ca144612d310852~mv2.png"),
+    ("Svamitva", "dc8280_e732f5c3f5774dc39fc8c4105ba88f99~mv2.png"),
+    ("AL13, Ambica Aluminium Company", "dc8280_897d7e60037f4944947de26d201fd124~mv2.png"),
+    ("Amelior", "dc8280_f2027f55acc84b59bfdc3db75b4590f2~mv2.png"),
+    ("Tili", "dc8280_3fae87a58b5a43df82b799b541b31a68~mv2.jpeg"),
+]
+
+
+def client_logo(name, media, hidden=False):
+    return f'<li{" aria-hidden=true" if hidden else ""}><img src="{wix(media, 360, 200, "fit")}" alt="{"" if hidden else E(name)}" loading="lazy"></li>'
+
+
+def clients_marquee():
+    half = len(CLIENTS) // 2
+    rows = []
+    for i, part in enumerate([CLIENTS[:half], CLIENTS[half:]]):
+        items = "".join(client_logo(n, m) for n, m in part) + "".join(client_logo(n, m, True) for n, m in part)
+        rows.append(f'<ul class="marquee__row{" marquee__row--rev" if i else ""}">{items}</ul>')
+    return f"""<section class="clientsm" data-theme-zone="mist">
+    <div class="sec-row" data-reveal><h2 class="sec-title">Some of the companies we work with</h2><a class="more" href="{{{{R}}}}about.html">Our story</a></div>
+    <div class="marquee" aria-label="Client logos">{''.join(rows)}</div>
+  </section>"""
+
+
+feature = next(p for p in PROJECTS if p["slug"] == "quest-learning-academy")
+home = home.replace("{{HOME_PARTITIONS}}", f"""<section class="hpart" data-theme-zone="white">
+    <div class="hpart__head" data-reveal>
+      <p class="phead__kicker">Office partitions</p>
+      <h2 class="cta__title">Partitions that move with your office.</h2>
+      <p class="hpart__lede">Demountable aluminium and glass partitions in eight series, for offices and hospitals. Made to your layout, and rebuilt when it changes.</p>
+      <div class="phead__actions"><a class="btn btn--solid" href="office-partitions.html">Explore partitions</a><a class="btn" href="contact.html">Plan a project</a></div>
+    </div>
+  </section>
+  {zoom_image("dc8280_906acee1a2d0491d987effa397a007f5~mv2.jpg", "An office with aluminium and clear glass partitions")}""")
+home = home.replace("{{HOME_CLIENTS}}", clients_marquee().replace("{{R}}", ""))
+home = home.replace("{{HOME_FEATURE}}", f"""<section class="feature" data-theme-zone="black">
+    <div class="feature__text" data-reveal>
+      <p class="phead__kicker">Featured project</p>
+      <h2 class="cta__title">{E(feature['title'])}</h2>
+      <p class="hpart__lede">{E(feature['summary'])}</p>
+      <div class="phead__actions"><a class="btn btn--solid" href="portfolio/{feature['slug']}.html">See the project</a></div>
+    </div>
+  </section>
+  <div class="feature__img" data-theme-zone="black">{zoom_image(feature['images'][0], feature['title'])}</div>""")
+home = home.replace("{{HOME_WORK}}", work_section(PROJECTS[:6], "Recent work"))
+since = [("2001", "Founded in Bengaluru"), ("2016", "Indaux, sole distributor"), ("2019", "Our own sliding doors"),
+         ("2022", "Sekkei Systems"), ("2023", "Pearl Concept"), ("2024", "Hyderabad showroom")]
+home = home.replace("{{HOME_SINCE}}", f"""<section class="since" data-theme-zone="white">
+    <div class="sec-row" data-reveal><h2 class="sec-title">Since 2001.</h2><a class="more" href="about.html">Our story</a></div>
+    <ol class="since__line" data-reveal>{''.join(f'<li><span class="since__y">{y}</span><span>{E(t)}</span></li>' for y, t in since)}</ol>
+  </section>""")
 home = home.replace("{{HOME_JOURNAL}}", f"""<section class="journal-teaser" data-theme-zone="white">
     <div class="sec-row"><h2 class="sec-title">From the journal</h2><a class="more" href="blog.html">All articles</a></div>
-    <div class="posts">{''.join(post_card(p) for p in POSTS[:2])}</div>
+    <div class="posts">{''.join(post_card(p) for p in [x for x in POSTS if x['tag'] != 'Hexa'][:2])}</div>
   </section>""")
 page("index.html", "Kaashni — doors, partitions and hardware, Bengaluru",
-     "Kaashni builds doors, partitions and furniture hardware in Bengaluru, through Pearl Concept, Sekkei, Partiglass and Hexa.",
+     "Kaashni builds doors, partitions and furniture hardware in Bengaluru, through Pearl Concept, its hardware experience centre, and Sekkei, its online store for door systems.",
      home, theme="white")
 
 # ---------------------------------------------------------------- Pearl Concept
@@ -253,7 +308,7 @@ pearl += """
     <div class="cards3__grid">
       <div><h3>Door handles</h3><p>Lever, pull and mortise handles in every finish, mounted on real doors.</p></div>
       <div><h3>Furniture hardware</h3><p>Hinges, drawer systems, runners and lift-ups from Hettich, Häfele and Indaux.</p></div>
-      <div><h3>Doors and partitions</h3><p>Working Sekkei sliding systems and Partiglass partitions, at full size.</p></div>
+      <div><h3>Doors and partitions</h3><p>Working Sekkei sliding systems and office partitions, at full size.</p></div>
     </div>
   </section>
 """ + steps("Plan your visit", [
@@ -310,9 +365,9 @@ page("sekkei.html", "Sekkei — sliding, telescopic and folding door systems",
      sk, current="sekkei.html")
 
 # ---------------------------------------------------------------- Office partitions
-op = page_head("Partiglass, demountable office partitions", "Partitions that move with your office.",
+op = page_head("Demountable office partitions", "Partitions that move with your office.",
     "Modular aluminium and glass partitions for offices and hospitals, made to your layout and taken down and rebuilt when it changes.",
-    '<a class="btn btn--solid" href="mailto:hi@kaashni.co.in?subject=Partiglass%20catalogue">Request the catalogue</a><a class="btn" href="contact.html">Plan a project</a>')
+    '<a class="btn btn--solid" href="mailto:hi@kaashni.co.in?subject=Partition%20catalogue">Request the catalogue</a><a class="btn" href="contact.html">Plan a project</a>')
 op += zoom_image("dc8280_906acee1a2d0491d987effa397a007f5~mv2.jpg", "An office with aluminium and clear glass partitions")
 op += """
   <section class="specs" data-theme-zone="white" data-reveal>
@@ -340,8 +395,8 @@ op += steps("How a partition project runs", [
 ], zone="white")
 op += work_section([p for p in PROJECTS if p["type"] in ("Office", "Education")][:3], "Partition projects", zone="white")
 op += cta("Planning an office?", "Send us a floor plan and we'll suggest the series and layout.",
-    '<a class="btn btn--solid" href="contact.html">Start a project</a><a class="btn" href="mailto:hi@kaashni.co.in?subject=Partiglass%20catalogue">Request the catalogue</a>')
-page("office-partitions.html", "Office partitions — Partiglass by Kaashni",
+    '<a class="btn btn--solid" href="contact.html">Start a project</a><a class="btn" href="mailto:hi@kaashni.co.in?subject=Partition%20catalogue">Request the catalogue</a>')
+page("office-partitions.html", "Office partitions — Kaashni",
      "Demountable aluminium and glass office partitions in eight series, designed, made and installed by Kaashni.",
      op, current="office-partitions.html")
 
@@ -392,7 +447,7 @@ types = sorted({p["type"] for p in PROJECTS})
 chips = '<button class="chip on" data-filter="all" aria-pressed="true">All</button>' + "".join(
     f'<button class="chip" data-filter="{t}" aria-pressed="false">{t}</button>' for t in types)
 pf = page_head("Work", "Openings we've filled.",
-    "Homes, offices, shops and schools in Bengaluru and Hyderabad, fitted with Kaashni, Sekkei, Partiglass and Hexa systems.")
+    "Homes, offices, shops and schools in Bengaluru and Hyderabad, fitted with Kaashni and Sekkei systems.")
 pf += f"""
   <section class="portfolio" data-theme-zone="white">
     <div class="chips" role="group" aria-label="Filter projects">{chips}</div>
@@ -403,7 +458,7 @@ pf += f"""
 """
 pf += cta("Have a project in mind?", "Tell us about the space and we'll suggest systems that suit it.",
     '<a class="btn btn--solid" href="contact.html">Start a project</a>')
-page("portfolio.html", "Work — Kaashni projects", "Residential, office, retail and education projects by Kaashni and Hexa.",
+page("portfolio.html", "Work — Kaashni projects", "Residential, office, retail and education projects by Kaashni.",
      pf, current="portfolio.html")
 
 for i, p in enumerate(PROJECTS):
@@ -485,8 +540,318 @@ milestones = [
     ("2016", "Indaux", "Kaashni Hardwaress becomes the sole distributor of Indaux, Spain, in Karnataka."),
     ("2019", "Sliding doors", "We begin manufacturing our own sliding doors."),
     ("2022", "Sekkei Systems", "Top-hung sliding, telescopic and sliding folding doors, with no channel on the floor."),
-    ("2023", "Partiglass and Pearl Concept", "Glass partitions and a full furniture hardware range, with a centre to try it all."),
-    ("2024", "Hexa", "Our Hyderabad showroom opens on 17 July."),
+    ("2023", "Pearl Concept", "Glass partitions and a full furniture hardware range, with a centre to try it all."),
+    ("2024", "Hyderabad", "We open a showroom in Hyderabad on 17 July."),
+]
+tl = "\n".join(f'<li class="tl__item" data-year="{y}"><h3>{E(t)}</h3><p>{E(d)}</p></li>' for y, t, d in milestones)
+
+
+
+def client_logo(name, media, hidden=False):
+    return f'<li{" aria-hidden=true" if hidden else ""}><img src="{wix(media, 360, 200, "fit")}" alt="{"" if hidden else E(name)}" loading="lazy"></li>'
+
+
+def clients_marquee():
+    half = len(CLIENTS) // 2
+    rows = []
+    for i, part in enumerate([CLIENTS[:half], CLIENTS[half:]]):
+        items = "".join(client_logo(n, m) for n, m in part) + "".join(client_logo(n, m, True) for n, m in part)
+        rows.append(f'<ul class="marquee__row{" marquee__row--rev" if i else ""}">{items}</ul>')
+    return f"""<section class="clientsm" data-theme-zone="mist">
+    <div class="sec-row" data-reveal><h2 class="sec-title">Some of the companies we work with</h2><a class="more" href="{{{{R}}}}about.html">Our story</a></div>
+    <div class="marquee" aria-label="Client logos">{''.join(rows)}</div>
+  </section>"""
+
+
+feature = next(p for p in PROJECTS if p["slug"] == "quest-learning-academy")
+home = home.replace("{{HOME_PARTITIONS}}", f"""<section class="hpart" data-theme-zone="white">
+    <div class="hpart__head" data-reveal>
+      <p class="phead__kicker">Office partitions</p>
+      <h2 class="cta__title">Partitions that move with your office.</h2>
+      <p class="hpart__lede">Demountable aluminium and glass partitions in eight series, for offices and hospitals. Made to your layout, and rebuilt when it changes.</p>
+      <div class="phead__actions"><a class="btn btn--solid" href="office-partitions.html">Explore partitions</a><a class="btn" href="contact.html">Plan a project</a></div>
+    </div>
+  </section>
+  {zoom_image("dc8280_906acee1a2d0491d987effa397a007f5~mv2.jpg", "An office with aluminium and clear glass partitions")}""")
+home = home.replace("{{HOME_CLIENTS}}", clients_marquee().replace("{{R}}", ""))
+home = home.replace("{{HOME_FEATURE}}", f"""<section class="feature" data-theme-zone="black">
+    <div class="feature__text" data-reveal>
+      <p class="phead__kicker">Featured project</p>
+      <h2 class="cta__title">{E(feature['title'])}</h2>
+      <p class="hpart__lede">{E(feature['summary'])}</p>
+      <div class="phead__actions"><a class="btn btn--solid" href="portfolio/{feature['slug']}.html">See the project</a></div>
+    </div>
+  </section>
+  <div class="feature__img" data-theme-zone="black">{zoom_image(feature['images'][0], feature['title'])}</div>""")
+home = home.replace("{{HOME_WORK}}", work_section(PROJECTS[:6], "Recent work"))
+since = [("2001", "Founded in Bengaluru"), ("2016", "Indaux, sole distributor"), ("2019", "Our own sliding doors"),
+         ("2022", "Sekkei Systems"), ("2023", "Pearl Concept"), ("2024", "Hyderabad showroom")]
+home = home.replace("{{HOME_SINCE}}", f"""<section class="since" data-theme-zone="white">
+    <div class="sec-row" data-reveal><h2 class="sec-title">Since 2001.</h2><a class="more" href="about.html">Our story</a></div>
+    <ol class="since__line" data-reveal>{''.join(f'<li><span class="since__y">{y}</span><span>{E(t)}</span></li>' for y, t in since)}</ol>
+  </section>""")
+home = home.replace("{{HOME_JOURNAL}}", f"""<section class="journal-teaser" data-theme-zone="white">
+    <div class="sec-row"><h2 class="sec-title">From the journal</h2><a class="more" href="blog.html">All articles</a></div>
+    <div class="posts">{''.join(post_card(p) for p in [x for x in POSTS if x['tag'] != 'Hexa'][:2])}</div>
+  </section>""")
+page("index.html", "Kaashni — doors, partitions and hardware, Bengaluru",
+     "Kaashni builds doors, partitions and furniture hardware in Bengaluru, through Pearl Concept, its hardware experience centre, and Sekkei, its online store for door systems.",
+     home, theme="white")
+
+# ---------------------------------------------------------------- Pearl Concept
+pearl = page_head("A hardware experience centre in Bengaluru", "Pearl Concept",
+    "Door handles, furniture hardware and partitions, fitted and working, so you can try them before you choose.",
+    '<a class="btn btn--solid" href="https://www.google.com/maps/search/?api=1&amp;query=31+Ragavanagar+Mysore+Road+Bengaluru+560026" rel="noopener">Get directions</a><a class="btn" href="tel:+918310259073">Call to plan a visit</a>')
+pearl += """
+  <section class="venture venture--pearl venture--page" data-scrub="pearl" data-theme-zone="mist">
+    <div class="venture__body">
+      <div class="venture__copy" data-reveal>
+        <p class="venture__lede">Hardware is chosen by hand. A catalogue can't tell you how a hinge closes or how a handle sits in your palm.</p>
+        <p>At Pearl Concept every piece is mounted and working, in every finish we stock, with Hettich, Häfele and Indaux side by side. Open the drawers, slide the doors, compare the finishes in daylight.</p>
+      </div>
+      {{HANDLES}}
+    </div>
+  </section>
+
+  <section class="cards3" data-theme-zone="white" data-reveal>
+    <h2 class="sec-title">What you'll find there</h2>
+    <div class="cards3__grid">
+      <div><h3>Door handles</h3><p>Lever, pull and mortise handles in every finish, mounted on real doors.</p></div>
+      <div><h3>Furniture hardware</h3><p>Hinges, drawer systems, runners and lift-ups from Hettich, Häfele and Indaux.</p></div>
+      <div><h3>Doors and partitions</h3><p>Working Sekkei sliding systems and office partitions, at full size.</p></div>
+    </div>
+  </section>
+""" + steps("Plan your visit", [
+    ("Bring your plans", "Floor plans, a door list, or photos of the space are enough to start."),
+    ("Try the hardware", "We walk you through the options that suit each door and cabinet."),
+    ("Leave with a schedule", "You go home with a hardware list for the whole project, with prices."),
+]) + cta("31 Ragavanagar, Mysore Road", "Open Monday to Saturday, 11 am to 6 pm. Closed on Sundays.",
+    '<a class="btn btn--solid" href="https://www.google.com/maps/search/?api=1&amp;query=31+Ragavanagar+Mysore+Road+Bengaluru+560026" rel="noopener">Get directions</a><a class="btn" href="contact.html">Contact us</a>')
+pearl = pearl.replace("{{HANDLES}}", HANDLES)
+page("pearl-concept.html", "Pearl Concept — hardware experience centre, Bengaluru",
+     "Try door handles, furniture hardware and partitions before you buy, at Pearl Concept on Mysore Road, Bengaluru.",
+     pearl, current="pearl-concept.html")
+
+# ---------------------------------------------------------------- Sekkei
+sk = page_head("Architectural systems, sold online at sekkei.in", "Sekkei",
+    "Top-hung sliding, telescopic and folding doors with no track on the floor, and wardrobe shutters made to your size, finish and glass.",
+    '<a class="btn btn--solid" href="https://www.sekkei.in" rel="noopener">Shop on sekkei.in</a><a class="btn" href="contact.html">Ask for a quote</a>')
+sk += zoom_image("dc8280_772dd81b982741fe91ee8100f5c32b1c~mv2.jpg", "A Sekkei sliding door system")
+sk += chapters("The systems", [
+    ("Sliding doors", "Single and double glass doors that close softly. One-way and two-way versions.", "dc8280_76c1057219e5474e8daa9aeebc4bf3f4~mv2.jpg"),
+    ("Telescopic doors", "One fixed panel with two, three or four sliding panels that stack together. Nothing runs along the floor.", "dc8280_d566e8c5044a45ff8c4a49a1470d90e5~mv2.jpeg"),
+    ("Two-way telescopic", "Panels stack to both sides, so a wide opening clears from the middle.", "dc8280_cd03046d9bac4c64bd81fdb6dac24bd3f000.jpg"),
+    ("Synchronised doors", "Pull one leaf and the other moves with it, like a lift door.", "dc8280_87aeda4e59c040269f959ce43b8afc00f000.jpg"),
+    ("Sliding folding doors", "Slim frames that fold away to one side, from 1+1 up to 1+4 panels.", "dc8280_9d84ddbf7af945d2afd916936e6a5881~mv2.jpeg"),
+    ("Sliding wardrobes", "Shutters in glass, wood and other materials, in champagne, black or chrome, on a 17 mm track with 5 mm toughened glass.", "dc8280_696ffe86e00b4ab4a8e81ad5d23ada62~mv2.png"),
+    ("Swing and hinged doors", "Glass swing doors with mortise handles and butterfly hinges, and floor-spring doors for entrances.", "dc8280_e80500e252ae4ddfb16e2dac1f030ef6~mv2.jpg"),
+])
+sk += strip("Wardrobe shutter series", [
+    ("Gemini", "Mirror", "dc8280_f6b06be1d1ca48928eac4b2eec111e41~mv2.jpg"),
+    ("Virgo", "Back-painted glass", "dc8280_61e236c9e5494ce7a8264c16b11ae138~mv2.jpg"),
+    ("Cancer", "Laminate", "dc8280_3f1c45074bcf462d8b083774e7306305~mv2.jpg"),
+    ("Taurus", "Wallpaper sandwich", "dc8280_236a7cb71bea480cad5487e38b55010e~mv2.jpg"),
+    ("Pisces", "Multicolour", "dc8280_95c3b332799544349587c0ef524be9bc~mv2.jpg"),
+    ("Leo", "Fabric sandwich", "dc8280_4a383f162fdc447286e6afad0bcaac6f~mv2.jpg"),
+    ("Capricorn", "Digital print", "dc8280_1eaa7d7f280c43c9b554c3367fcb4b12~mv2.jpg"),
+    ("Libra", "Membrane", "dc8280_14ffad60f332480eb2c718dbd67bff90~mv2.webp"),
+], zone="mist")
+sk += """
+  <section class="parts" data-theme-zone="white" data-reveal>
+    <h2 class="sec-title">The parts that make it work</h2>
+    <div class="parts__grid">
+      <figure><img src="%s" alt="" loading="lazy"><figcaption><strong>H and C handles</strong>Profile handles that run the full height of the shutter.</figcaption></figure>
+      <figure><img src="%s" alt="" loading="lazy"><figcaption><strong>H and C tracks</strong>Including a 30 mm C track for heavier doors.</figcaption></figure>
+      <figure><img src="%s" alt="" loading="lazy"><figcaption><strong>Wheel kit</strong>Anti-dust and anti-tilt, so doors stay smooth and straight.</figcaption></figure>
+      <figure><img src="%s" alt="" loading="lazy"><figcaption><strong>Any RAL colour</strong>Profiles in custom RAL shades, subject to availability.</figcaption></figure>
+    </div>
+  </section>
+""" % (wix("dc8280_b690ef54b4d544cd910e0251ff034526~mv2.png", 700, 700, "fit"), wix("dc8280_457bd82520ed429b86e512390b1ac3ab~mv2.jpg", 700, 700),
+       wix("dc8280_037017fe2c784add86ab7aaf0dd3f843~mv2.png", 700, 700, "fit"), wix("dc8280_8cf78661b83549878ec1fd1eea233b62~mv2.jpg", 700, 700))
+sk += cta("Configure it on sekkei.in", "Choose the system, profile and finish, enter your sizes, and see the price as you build.",
+    '<a class="btn btn--solid" href="https://www.sekkei.in" rel="noopener">Open sekkei.in</a><a class="btn" href="pearl-concept.html">See it at Pearl Concept</a>')
+page("sekkei.html", "Sekkei — sliding, telescopic and folding door systems",
+     "Top-hung sliding, telescopic and folding doors and sliding wardrobes from Kaashni, sold online at sekkei.in.",
+     sk, current="sekkei.html")
+
+# ---------------------------------------------------------------- Office partitions
+op = page_head("Demountable office partitions", "Partitions that move with your office.",
+    "Modular aluminium and glass partitions for offices and hospitals, made to your layout and taken down and rebuilt when it changes.",
+    '<a class="btn btn--solid" href="mailto:hi@kaashni.co.in?subject=Partition%20catalogue">Request the catalogue</a><a class="btn" href="contact.html">Plan a project</a>')
+op += zoom_image("dc8280_906acee1a2d0491d987effa397a007f5~mv2.jpg", "An office with aluminium and clear glass partitions")
+op += """
+  <section class="specs" data-theme-zone="white" data-reveal>
+    <h2 class="sec-title">Across the range</h2>
+    <dl class="specs__grid">
+      <div><dt>Glass</dt><dd>6 to 12 mm</dd></div>
+      <div><dt>Height</dt><dd>Up to 3,000 mm</dd></div>
+      <div><dt>Sound insulation</dt><dd>About 28 to 52 dB</dd></div>
+      <div><dt>Series</dt><dd>Eight</dd></div>
+    </dl>
+  </section>
+"""
+op += strip("The series", [(n, "", m) for n, m in [
+    ("Nano 25", "dc8280_0128705f00204800960df9bb1d83a144~mv2.jpg"), ("Neo 45", "dc8280_ae4cf73e3e464075abde2e8987e17c61~mv2.jpg"),
+    ("Pro 75", "dc8280_c5156ef5130e4d90ace52b3b148af0e3~mv2.jpg"), ("Ultra 85", "dc8280_fe2586382d034233aa53168fd90de998~mv2.jpg"),
+    ("Max 85", "dc8280_a37f3cc3e68b402e858d518600b348a3~mv2.jpg"), ("Plus 85", "dc8280_9344a950b8f94d19b97661ab9399a15e~mv2.jpg"),
+    ("Vista 85", "dc8280_014af614955d4821b77d85a4e16bc3c9~mv2.jpg"), ("Giga 100", "dc8280_b4a8d5ccb35644c39d292e671e658bde~mv2.jpg")]],
+    zone="mist", note="Each series has its own catalogue with profile sizes, glass options and acoustic ratings. Ask us for the one that fits your project.")
+op += steps("How a partition project runs", [
+    ("Consultation", "We visit, measure and understand how the space will be used."),
+    ("Design", "Layouts, elevations and the right series for each wall."),
+    ("Fabrication", "Profiles and glass are made to the measured sizes."),
+    ("Installation", "Our team installs with minimal disruption to the office."),
+    ("Maintenance", "We come back to adjust, repair or reconfigure."),
+], zone="white")
+op += work_section([p for p in PROJECTS if p["type"] in ("Office", "Education")][:3], "Partition projects", zone="white")
+op += cta("Planning an office?", "Send us a floor plan and we'll suggest the series and layout.",
+    '<a class="btn btn--solid" href="contact.html">Start a project</a><a class="btn" href="mailto:hi@kaashni.co.in?subject=Partition%20catalogue">Request the catalogue</a>')
+page("office-partitions.html", "Office partitions — Kaashni",
+     "Demountable aluminium and glass office partitions in eight series, designed, made and installed by Kaashni.",
+     op, current="office-partitions.html")
+
+# ---------------------------------------------------------------- Hexa
+hx = page_head("Kaashni in Hyderabad", "Hexa",
+    "Glass and aluminium for homes and offices in Hyderabad, with the same systems and the same team approach as Kaashni in Bengaluru.",
+    '<a class="btn btn--solid" href="mailto:hexa@sekkei.in">Write to Hexa</a><a class="btn" href="blog/hexa-opens-in-hyderabad.html">Read the launch story</a>')
+hx += zoom_image("dc8280_521c9566f794403ab25fbfdec6916e59~mv2.jpg", "A Hexa glass and aluminium interior")
+hx += """
+  <section class="statement statement--plain" data-theme-zone="white" data-reveal>
+    <p class="statement__text">Hyderabad is building fast. We opened our showroom there on 17 July 2024 to bring Kaashni's quality closer to the architects and homeowners shaping the city.</p>
+  </section>
+"""
+hx += strip("What Hexa makes", [
+    ("Office partitions", "", "11062b_a63acb5f181a427e872102c644ee49fa~mv2.jpg"),
+    ("Telescopic doors", "", "dc8280_f69acf333b834c93b1019249bf3dd24d~mv2.jpg"),
+    ("Synchronised doors", "", "dc8280_d37261c1eea14446b0cf2fa7a56af699~mv2.jpg"),
+    ("Shower cubicles", "", "dc8280_a6439fca92e3409c8b843dd5bf607b37~mv2.jpg"),
+    ("Sliding wardrobes", "", "dc8280_f16310262c974f73b038e790de7f36a7~mv2.png"),
+    ("Profile doors", "", "dc8280_c12fd3083c704d849317c0881fed9446~mv2.webp"),
+], zone="black")
+hx += """
+  <section class="cards3 cards3--4" data-theme-zone="white" data-reveal>
+    <h2 class="sec-title">Why Hexa</h2>
+    <div class="cards3__grid">
+      <div><h3>Craftsmanship</h3><p>The same fabrication standards as our Bengaluru work.</p></div>
+      <div><h3>Made to measure</h3><p>Every door and partition built for its opening.</p></div>
+      <div><h3>One team, start to finish</h3><p>From the first visit to the final adjustment.</p></div>
+      <div><h3>Considered design</h3><p>Slim profiles, premium finishes and glass that does more.</p></div>
+    </div>
+  </section>
+"""
+hx += steps("How we work", [
+    ("Consultation", "We understand the space and how you'll use it."),
+    ("Design", "Drawings, finishes and glass, agreed before anything is made."),
+    ("Manufacturing", "Made to your site measurements."),
+    ("Installation", "Fitted and adjusted by our own team."),
+])
+hx += work_section([p for p in PROJECTS if p["city"] == "Hyderabad"][:3], "Hexa projects in Hyderabad", zone="white")
+hx += cta("Visit the Hyderabad showroom", "Write to us and we'll send directions and set a time.",
+    '<a class="btn btn--solid" href="mailto:hexa@sekkei.in">hexa@sekkei.in</a><a class="btn" href="tel:+918310259073">+91 83102 59073</a>')
+page("hexa.html", "Hexa — glass and aluminium interiors, Hyderabad",
+     "Hexa is Kaashni's Hyderabad venture: office partitions, telescopic and synchronised doors, wardrobes and shower cubicles.",
+     hx, current="hexa.html")
+
+# ---------------------------------------------------------------- Portfolio
+types = sorted({p["type"] for p in PROJECTS})
+chips = '<button class="chip on" data-filter="all" aria-pressed="true">All</button>' + "".join(
+    f'<button class="chip" data-filter="{t}" aria-pressed="false">{t}</button>' for t in types)
+pf = page_head("Work", "Openings we've filled.",
+    "Homes, offices, shops and schools in Bengaluru and Hyderabad, fitted with Kaashni and Sekkei systems.")
+pf += f"""
+  <section class="portfolio" data-theme-zone="white">
+    <div class="chips" role="group" aria-label="Filter projects">{chips}</div>
+    <div class="tiles tiles--grid" data-tiles>
+      {''.join(project_tile(p, big=(i == 0)) for i, p in enumerate(PROJECTS))}
+    </div>
+  </section>
+"""
+pf += cta("Have a project in mind?", "Tell us about the space and we'll suggest systems that suit it.",
+    '<a class="btn btn--solid" href="contact.html">Start a project</a>')
+page("portfolio.html", "Work — Kaashni projects", "Residential, office, retail and education projects by Kaashni.",
+     pf, current="portfolio.html")
+
+for i, p in enumerate(PROJECTS):
+    nxt = PROJECTS[(i + 1) % len(PROJECTS)]
+    facts = [("Completed", month(p["date"])), ("Type", p["type"]), ("Location", p["city"]), ("Client", p["client"]),
+             ("Architect", p["architect"]), ("Delivered by", p["by"]), ("Systems", ", ".join(p["systems"]))]
+    dl = "".join(f"<div><dt>{k}</dt><dd>{E(v)}</dd></div>" for k, v in facts if v)
+    gal = "\n".join(
+        f'<button class="gallery__item" data-full="{wix(m, 2000, 2000, "fit")}" aria-label="Open photo {j + 1} of {len(p["images"])}"><img src="{wix(m, 900, 900, "fit")}" alt="" loading="lazy"></button>'
+        for j, m in enumerate(p["images"][1:]))
+    body = f"""
+  <section class="phead phead--project" data-reveal>
+    <p class="phead__kicker"><a href="../portfolio.html">Work</a></p>
+    <h1 class="phead__title">{E(p['title'])}</h1>
+    <p class="phead__lede">{E(p['summary'])}</p>
+  </section>
+  {zoom_image(p['images'][0], p['title'])}
+  <section class="project" data-theme-zone="white">
+    <dl class="facts">{dl}</dl>
+    <div class="project__text">{''.join(f'<p>{E(t)}</p>' for t in p['body'])}</div>
+  </section>
+  <section class="gallery" data-theme-zone="mist">
+    <h2 class="sec-title">Photographs</h2>
+    <div class="gallery__grid">{gal}</div>
+  </section>
+  <a class="nextp" href="{nxt['slug']}.html" data-theme-zone="black">
+    <span class="nextp__label">Next project</span>
+    <span class="nextp__title">{E(nxt['title'])}</span>
+    <span class="nextp__img"><img src="{wix(nxt['images'][0], 1600, 700)}" alt="" loading="lazy"></span>
+  </a>
+  <dialog class="lightbox" aria-label="Photo viewer">
+    <img alt="">
+    <button class="lightbox__close round" aria-label="Close">×</button>
+    <button class="lightbox__prev round" aria-label="Previous photo">‹</button>
+    <button class="lightbox__next round" aria-label="Next photo">›</button>
+  </dialog>
+"""
+    page(f"portfolio/{p['slug']}.html", f"{p['title']} — Kaashni", p["summary"], body, current="portfolio.html")
+
+# ---------------------------------------------------------------- Blog
+bl = page_head("Journal", "Notes on doors, glass and space.",
+    "News from the group, and what we're learning about the places people live and work in.")
+bl += f"""
+  <section class="blog" data-theme-zone="white">
+    {post_card(POSTS[0], big=True)}
+    <div class="posts">{''.join(post_card(p) for p in POSTS[1:])}</div>
+  </section>
+"""
+page("blog.html", "Journal — Kaashni", "News and articles from Kaashni.", bl, current="blog.html")
+
+for i, p in enumerate(POSTS):
+    parts = []
+    for kind, val in p["body"]:
+        if kind == "p": parts.append(f"<p>{E(val)}</p>")
+        elif kind == "h2": parts.append(f"<h2>{E(val)}</h2>")
+        elif kind == "img": parts.append(f'<figure><img src="{wix(val, 1400, 900, "fit")}" alt="" loading="lazy"></figure>')
+    others = [o for o in POSTS if o is not p][:2]
+    body = f"""
+  <div class="readbar" aria-hidden="true"><span></span></div>
+  <article class="article" data-theme-zone="white">
+    <header class="article__head" data-reveal>
+      <p class="phead__kicker"><a href="../blog.html">Journal</a>, {E(p['tag'])}</p>
+      <h1 class="article__title">{E(p['title'])}</h1>
+      <p class="article__meta">By {E(p['author'])}, {day(p['date'])}</p>
+    </header>
+    <figure class="article__cover"><img src="{wix(p['cover'], 2000, 1100)}" alt=""></figure>
+    <div class="article__body">{''.join(parts)}</div>
+  </article>
+  <section class="journal-teaser" data-theme-zone="mist">
+    <div class="sec-row"><h2 class="sec-title">Keep reading</h2><a class="more" href="../blog.html">All articles</a></div>
+    <div class="posts">{''.join(post_card(o, r="../") for o in others)}</div>
+  </section>
+"""
+    page(f"blog/{p['slug']}.html", f"{p['title']} — Kaashni Journal", p["excerpt"], body, current="blog.html")
+
+# ---------------------------------------------------------------- About
+milestones = [
+    ("2001", "The beginning", "Prakashchand Bandamutha starts the business, making windows and partitions in Bengaluru."),
+    ("2016", "Indaux", "Kaashni Hardwaress becomes the sole distributor of Indaux, Spain, in Karnataka."),
+    ("2019", "Sliding doors", "We begin manufacturing our own sliding doors."),
+    ("2022", "Sekkei Systems", "Top-hung sliding, telescopic and sliding folding doors, with no channel on the floor."),
+    ("2023", "Pearl Concept", "Glass partitions and a full furniture hardware range, with a centre to try it all."),
+    ("2024", "Hyderabad", "We open a showroom in Hyderabad on 17 July."),
 ]
 tl = "\n".join(f'<li class="tl__item" data-year="{y}"><h3>{E(t)}</h3><p>{E(d)}</p></li>' for y, t, d in milestones)
 clients = ["dc8280_4f944318ae5d4e38ac26644a6d8a3ee9~mv2.png", "dc8280_b58eee88282e4064a07c5660e0573e14~mv2.jpg",
@@ -510,12 +875,12 @@ ab += f"""
   </section>
   <section class="clients" data-theme-zone="mist" data-reveal>
     <h2 class="sec-title">Some of the companies we work with</h2>
-    <ul class="clients__grid">{''.join(f'<li><img src="{wix(c, 360, 200, "fit")}" alt="Client logo" loading="lazy"></li>' for c in clients)}</ul>
+    <ul class="clients__grid">{''.join(client_logo(n, m) for n, m in CLIENTS)}</ul>
   </section>
 """
 ab += cta("Work with us", "Visit Pearl Concept, shop Sekkei online, or bring us a project.",
     '<a class="btn btn--solid" href="contact.html">Contact us</a><a class="btn" href="portfolio.html">See our work</a>')
-page("about.html", "About — Kaashni", "Kaashni's story, from windows and partitions in 2001 to Sekkei, Partiglass, Pearl Concept and Hexa.",
+page("about.html", "About — Kaashni", "Kaashni's story, from windows and partitions in 2001 to Sekkei and Pearl Concept.",
      ab, current="about.html")
 
 # ---------------------------------------------------------------- Contact

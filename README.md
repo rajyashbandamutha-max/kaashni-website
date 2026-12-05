@@ -14,8 +14,8 @@ A static site: plain HTML, CSS and JavaScript, no build step and no dependencies
 | Home | `index.html` |
 | Pearl Concept | `pearl-concept.html` |
 | Sekkei | `sekkei.html` |
-| Office partitions (Partiglass) | `office-partitions.html` |
-| Hexa, Hyderabad | `hexa.html` |
+| Office partitions | `office-partitions.html` |
+| Hyderabad (Hexa) | `hexa.html`, linked from the footer |
 | Work (portfolio) | `portfolio.html`, one page per project in `portfolio/` |
 | Journal (blog) | `blog.html`, one page per article in `blog/` |
 | About | `about.html` |
