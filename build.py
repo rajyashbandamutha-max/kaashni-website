@@ -34,6 +34,19 @@ def wix(media, w, h=None, mode="fill"):
     return f"https://static.wixstatic.com/media/{media}/v1/{mode}/w_{w},h_{h},al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/{media}"
 
 
+LOGO_PATH = open(os.path.join(ROOT, "src/logo-path.txt")).read().strip()
+
+
+def logo(cls, ring=False, title=None):
+    """Kaashni mark: yellow symbol with the red dot as its own element, so it can be animated."""
+    t = f"<title>{title}</title>" if title else ""
+    hidden = "" if title else ' aria-hidden="true"'
+    ring_el = '<circle class="logo__ring" cx="199.7" cy="107.7" r="6.7"/>' if ring else ""
+    return (f'<svg class="{cls}" viewBox="62 40 274 320"{hidden} role="img">{t}'
+            f'<path class="logo__mark" fill-rule="evenodd" d="{LOGO_PATH}"/>{ring_el}'
+            f'<circle class="logo__dot" cx="199.7" cy="107.7" r="6.7"/></svg>')
+
+
 NAV = [
     ("pearl-concept.html", "Pearl Concept"),
     ("sekkei.html", "Sekkei"),
@@ -59,6 +72,8 @@ def page(path, title, desc, body, theme="white", current=None):
 <title>{E(title)}</title>
 <meta name="description" content="{E(desc)}">
 <meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="{r}assets/img/logo.svg" type="image/svg+xml">
+<script>try{{if(!sessionStorage.getItem("kIntro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("intro")}}catch(e){{}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&display=swap" rel="stylesheet">
@@ -66,10 +81,14 @@ def page(path, title, desc, body, theme="white", current=None):
 </head>
 <body data-theme="{theme}" data-base-theme="{theme}">
 
+<div class="splash" aria-hidden="true">
+  <div class="splash__inner">{logo("splash__logo", ring=True)}<p class="splash__word">Kaashni</p></div>
+</div>
+
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="nav">
-  <a class="nav__mark" href="{r}index.html" aria-label="Kaashni home">Kaashni</a>
+  <a class="nav__mark" href="{r}index.html" aria-label="Kaashni home">{logo("nav__logo", ring=True)}<span>Kaashni</span></a>
   <nav aria-label="Main">
     <ul class="nav__links" id="menu">
 {links}
@@ -119,7 +138,7 @@ def page(path, title, desc, body, theme="white", current=None):
       </p>
     </div>
   </div>
-  <p class="foot__word" aria-hidden="true">Kaashni</p>
+  <div class="foot__brand" aria-hidden="true">{logo("foot__logo")}<p class="foot__word">Kaashni</p></div>
   <div class="foot__row">
     <span>© {date.today().year} Kaashni Hardwaress, Bengaluru</span>
     <span><a href="https://www.sekkei.in" rel="noopener">sekkei.in</a></span>
